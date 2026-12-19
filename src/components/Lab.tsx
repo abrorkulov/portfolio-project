@@ -3,6 +3,7 @@ import { BASE, LOCK_OFFSET, PROGRAM, boot, disassemble, hex, step } from '../lib
 import type { Cpu } from '../lib/x86'
 import { prefersReducedMotion } from '../lib/env'
 import { lab } from '../data/site'
+import { Rise } from './Chrome'
 
 type Props = {
   onCracked: () => void
@@ -165,14 +166,17 @@ export default function Lab({ onCracked }: Props) {
 
   return (
     <section id="lab" className="section">
-      <header className="section-head">
-        <h2>{lab.title}</h2>
-        <p>
-          <b>{lab.lead}</b> {lab.intro}
+      <header className="head">
+        <p className="eyebrow" data-reveal>
+          {lab.title}
+        </p>
+        <Rise text={lab.lead} className="head-title head-mid" />
+        <p className="head-lead" data-reveal>
+          {lab.intro}
         </p>
       </header>
       <div className="lab-inner">
-        <div className="lab-debug">
+        <div className="lab-debug" data-reveal>
           <div className={granted ? 'debugger is-granted' : 'debugger'}>
             <div className="dbg-bar">
               <span className="dbg-file">{lab.file}</span>

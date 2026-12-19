@@ -2,13 +2,14 @@
 
 Portfolio of Jahongir Abrorkulov, full-stack engineer from Tashkent.
 
-Web and mobile products on the surface, C++ and reverse engineering underneath. Move the pointer across the
-first screen and an x-ray lens shows the page's own bytes. Further down: the projects, a working x86 crackme
-running on an emulator in the browser, and the stack from the screen down to the instruction.
+Web and mobile products on the surface, C++ and reverse engineering underneath. The name on the first
+screen is made of particles that scatter from the pointer. Further down: the projects as stacking cards, a
+working x86 crackme running on an emulator in the browser, and the stack from the screen down to the
+instruction.
 
 ## Stack
 
-React 18, TypeScript and Vite. No CSS, animation or UI library.
+React 18, TypeScript and Vite, with Lenis for smooth scrolling. No CSS, animation or UI library.
 
 ```bash
 npm install
@@ -21,4 +22,4 @@ npm run preview  # http://localhost:4173
 
 ## Credits
 
-Type: Schibsted Grotesk (SIL Open Font License) and IBM Plex Mono (SIL Open Font License).
+Type: Geist and Geist Mono by Vercel (SIL Open Font License).

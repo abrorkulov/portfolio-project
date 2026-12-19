@@ -16,7 +16,7 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
 // The people most likely to open this are the ones the site is for.
 console.log(
   '%cGood instinct.%c\nThe crackme in the lab is emulated in src/lib/x86.ts. No peeking at the key.',
-  'font: 600 20px "Schibsted Grotesk", sans-serif; color: #2236f0',
+  'font: 600 20px Geist, sans-serif; color: #9aa8ff',
   'font: 12px monospace; color: inherit',
 )
 

@@ -21,12 +21,12 @@ export const nav = [
 ]
 
 export const hero = {
-  /** The line the x-ray lens reads. Surface first, then what is underneath. */
-  statement: 'Web and mobile products on the surface. C++ and reverse engineering underneath.',
-  who: 'Full-stack engineer, 16. Tashkent, Uzbekistan.',
-  now: 'Building BandPen, an IELTS school with an AI tutor.',
-  hintPointer: 'Move the pointer across this screen to look underneath.',
-  hintTouch: 'Drag sideways across this screen to look underneath.',
+  first: 'Jahongir',
+  last: 'Abrorkulov',
+  role: 'Full-stack engineer, 16',
+  place: 'Tashkent, Uzbekistan',
+  line: 'Web and mobile products on the surface. C++ and reverse engineering underneath.',
+  scroll: 'Scroll',
 }
 
 export const about = {
@@ -48,6 +48,10 @@ export type Photo = { src: string; alt: string; caption: string }
 
 export type Project = {
   id: string
+  /** The card's own colour, taken from the product. Solid, never a gradient. */
+  tone: string
+  /** What the browser frame's address bar shows. */
+  address: string
   title: string
   kind: string
   status: string
@@ -65,13 +69,15 @@ export type Project = {
 
 export const work = {
   title: 'Selected work',
-  lead: 'Products I have built. BandPen is where my time goes now.',
+  lead: 'Products I have built and shipped. BandPen is where my time goes now.',
   sourceLabel: 'Source',
   liveLabel: 'Open live',
   rolesTitle: 'How it works',
   projects: [
     {
       id: 'bandpen',
+      tone: '#121733',
+      address: 'bandpen, demo account',
       title: 'BandPen',
       kind: 'IELTS school with an AI tutor',
       status: 'My full focus, in active development',
@@ -117,6 +123,8 @@ export const work = {
     },
     {
       id: 'hamshira',
+      tone: '#0d2422',
+      address: 'hamshirago',
       title: 'HamshiraGo',
       kind: 'Home nursing service',
       status: 'In active development',
@@ -132,6 +140,8 @@ export const work = {
     },
     {
       id: 'agrovest',
+      tone: '#13241a',
+      address: 'farm-platform-plc6.vercel.app',
       title: 'AgroVest',
       kind: 'B2B contract farming',
       status: 'Live, frontend',
@@ -145,6 +155,8 @@ export const work = {
     },
     {
       id: 'maktab',
+      tone: '#2a170c',
+      address: 'hackaton23082027.vercel.app',
       title: 'Maktab AI',
       kind: 'Learning network, built at a hackathon',
       status: 'Live',
@@ -216,6 +228,8 @@ export const lab = {
 export const stack = {
   title: 'Stack',
   lead: 'Everything I work with, from the screen down to the instruction.',
+  top: 'Surface',
+  bottom: 'Metal',
   layers: [
     { title: 'Interface', tools: 'React, TypeScript, React Native, Expo, Tailwind, WebGL' },
     { title: 'Services', tools: 'Node.js, Express, FastAPI, Zod, JWT, Python, LLM APIs' },
@@ -235,7 +249,7 @@ export type Social = {
 }
 
 export const contact = {
-  title: 'Write to me',
+  title: "Let's build something",
   note: 'Telegram is the fastest way to reach me.',
   /** Swapped in if the visitor beat the crackme in the lab. */
   crackedTitle: 'You got in.',

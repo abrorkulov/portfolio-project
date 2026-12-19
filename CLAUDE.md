@@ -11,27 +11,27 @@ All copy is in **English**.
 
 ## The idea
 
-**Surface and underneath.** The opening line says it: "Web and mobile products on the surface. C++ and
-reverse engineering underneath." An x-ray lens follows the pointer across the first screen, and where it
-passes the page gives way to its own bytes: the opening text as UTF-8, in a real hex dump. That lens is
-the one memorable thing. Everything around it is quiet.
+**Dark, premium, alive.** The first screen is the name, drawn as thousands of particles that scatter
+from the pointer and spring back. Below it: a running ticker of the stack, the four products as big
+coloured cards that stack on each other as you scroll, an About paragraph that lights up word by word,
+the crackme, the stack from Surface to Metal, and big magnetic contact buttons.
 
 | id | what is there |
 |---|---|
-| `#top` | The statement with the x-ray lens. Who he is, what he is building, a one-line hint. |
-| `#work` | BandPen (gallery of five screenshots), HamshiraGo (how it works, no public build), AgroVest, Maktab AI |
+| `#top` | The particle name. Role, place and Tashkent time; the surface/underneath line; a scroll cue. |
+| `#work` | Stacking cards: BandPen (screenshots that play like stories), HamshiraGo (how it works), AgroVest, Maktab AI |
 | `#also` | Everything else, JobFinder first |
-| `#about` | The one sentence that says who he is, the facts table, how he works with Claude |
+| `#about` | The paragraph that lights up on scroll, the facts, how he works with Claude |
 | `#lab` | The x86 crackme, running in an emulator |
-| `#stack` | Seven layers, numbered by depth, from Interface down to Machine |
-| `#contact` | Telegram, GitHub, LinkedIn, Tashkent time and weather |
+| `#stack` | Seven layers, Surface to Metal, with a line that fills as you scroll |
+| `#contact` | Telegram (primary), GitHub, LinkedIn, Tashkent time and weather |
 
-History: the first version was huge type in black and orange ("just a style", 5/10). The second was a live
-WebGL flight through the Solar System with a project on each planet. The owner found it beautiful but
-childish for job applications, and asked for something minimal and animated, with **no gradients and nothing
-that looks like generic AI design**. The space engine is in git history (before the `redesign` branch) if a
-piece of it is ever wanted again. The `cs2-cheat` write-up was removed on purpose: it reads badly to a
-recruiter. Do not bring it back. The crackme stays.
+History, so nobody repeats it: v1 was huge type in black and orange ("just a style", 5/10). v2 was a live
+WebGL flight through the Solar System, a project per planet: beautiful but childish for job applications.
+v3 was a light, quiet Swiss grid with an x-ray lens: the owner called it "like 1998". He wants it
+**beautiful, modern and animated, with no gradients and nothing that looks like generic AI design.**
+The `cs2-cheat` write-up was removed on purpose: it reads badly to a recruiter. Do not bring it back.
+The crackme stays.
 
 ---
 
@@ -55,27 +55,31 @@ There is **no test suite**. Verification = typecheck + lint + build + looking at
 
 ## Architecture
 
-Vite + React 18. **No router, no CSS framework, no animation library.** The only runtime dependencies are
-`react` and `react-dom`. Every animation is CSS or a few lines of `requestAnimationFrame`.
+Vite + React 18. No router, no CSS framework, no animation library. Runtime dependencies: `react`,
+`react-dom` and `lenis` (inertial scrolling, about 4 kB; it keeps the native scroll position, so sticky,
+anchors and the scrollbar still work). Every animation is CSS or a few lines of `requestAnimationFrame`.
 
 ```
 index.html              Meta/SEO/JSON-LD, font preload
 api/contact.ts          Vercel edge function forwarding to a Telegram bot. Nothing posts to it.
 src/main.tsx            Entry. Registers the service worker (PROD only). The devtools greeting.
-src/App.tsx             Sections in order, deep links, the `cracked` state.
+src/App.tsx             Sections in order, deep links, smooth scroll and reveals, the `cracked` state.
 src/index.css           The entire stylesheet. Hand-written.
-src/data/site.ts        Every string on the site.
+src/data/site.ts        Every string on the site, and each project's card tone.
 src/components/
-  Header.tsx            Name, section links (current one underlined), Tashkent time, scroll hairline
-  Hero.tsx              The statement and the x-ray lens
-  Work.tsx              Projects, the gallery, Also built, the Arrow icon
-  Sections.tsx          About, Stack (depth marker), Contact and footer
+  Hero.tsx              The particle name (canvas 2D, typed arrays)
+  Chrome.tsx            Nav pill, custom cursor, <Rise> (headings whose words rise in)
+  Work.tsx              Marquee, stacking project cards, browser frame, story slides, Also built
+  Sections.tsx          About (scroll-lit paragraph), Stack, Contact and footer
   Lab.tsx               The crackme debugger
   BrandIcon.tsx         Inline Telegram, GitHub, LinkedIn marks
-src/lib/                x86.ts (the emulator), useNow.ts (Tashkent time and weather), env.ts
-public/fonts/           Self-hosted woff2: Schibsted Grotesk (variable) and IBM Plex Mono
+src/lib/
+  motion.ts             Lenis, scrollToId, reveals (data-reveal -> data-in), onScrollFrame
+  hooks.ts              useAnchorFlights (in-page links fly), useMagnet
+  x86.ts, useNow.ts, env.ts
+public/fonts/           Self-hosted woff2: Geist and Geist Mono (variable)
 public/work/            Project screenshots
-public/og.png           1200×630 share card: a capture of the hero with the lens open
+public/og.png           1200x630 share card: a capture of the hero with the particles disturbed
 public/sw.js            Service worker. Read the fetch-handler comment before touching it.
 ```
 
@@ -83,38 +87,29 @@ public/sw.js            Service worker. Read the fetch-handler comment before to
 
 ## Design rules
 
-- **Colour:** paper `#e8e9e5`, sheet `#f3f3f0` (debugger, image backgrounds), ink `#161616`, graphite
-  `#62635e`, rule `#c5c6c0`, and one accent, ultramarine `#2236f0`. **Blue only ever means the machine:**
-  the bytes under the lens, the instruction pointer, a patched byte, the reached stack layer, keyboard focus,
-  "Access granted". It is never used to decorate a headline.
-- **No gradients, shadows, glows, rounded cards or glass.** Structure comes from hairline rules and a
-  12-column grid. Full-width ink rules open each section; lighter rules separate rows.
-- **Type:** Schibsted Grotesk for everything a person would say. IBM Plex Mono only for what a machine would
-  print: the hex dump, the debugger, and the deeper three stack layers (Native, Memory, Machine), whose type
-  turns monospace on purpose. Body 17px. Display sizes are the hero statement and "Write to me" only.
-  Sentence case everywhere. No all-caps labels, no labels above headings.
-- **Numbers only for real sequences.** The stack layers are numbered because they are ordered by depth.
-  Projects are not numbered.
-- **Motion answers the visitor.** The lens follows the pointer, the gallery wipes in from the side you went,
-  the debugger steps through instructions, the stack marker descends with the scroll, "Access granted" opens.
-  The only motion nobody asked for is the lens crossing the statement once on arrival, so it can be found.
-  No fade-up-on-scroll for sections.
-- **Phones:** single column, nav moves to a second row of the bar, the lens works with a sideways drag
-  (`touch-action: pan-y` keeps vertical scrolling).
+- **Colour:** bg `#09090b`, surface `#121215`, raise `#18181c`, ink `#ecebe6`, dim `#8e8e95`, hairlines
+  white at 9% and 16%, one accent periwinkle `#9aa8ff`. Each project card has a solid `tone` taken from its
+  own UI (BandPen navy, HamshiraGo teal, AgroVest green, Maktab brown). **No gradients**, anywhere.
+- **Type:** Geist for everything, Geist Mono for what a machine prints (debugger, frame address bar, the
+  deeper stack layers). Display headings 600 weight with tight negative tracking. Sentence case.
+- **Shapes:** pills for buttons, tags and the nav; 32px radius cards, 18-24px panels.
+- **Motion:** headings rise word by word (`<Rise>`), other blocks fade up once (`data-reveal`, optional
+  `--d` delay). Cards sink and dim as the next one covers them (`--cover`). The cursor ring grows over links
+  and shows a word over `data-cursor`. Contact buttons are magnetic. Everything respects reduced motion.
+- **Phones:** cards stop being sticky, nav shows only the mark and "Write to me", the particles react to
+  touch (`touch-action: pan-y` keeps vertical scrolling).
 
 ---
 
-## The x-ray lens (`Hero.tsx`)
+## Particle name (`Hero.tsx`)
 
-- The bytes layer is a `<pre>` over the whole hero box with an opaque paper background, clipped by
-  `clip-path: circle(var(--r) at var(--x) var(--y))`. The ring is a separate element at the same place.
-- Position goes into `--x`/`--y` and the target radius into `--rt`, written straight onto the element:
-  moving the pointer never renders React. `data-lens` (`on`, `off`, `sweep`) decides whether `--r` takes
-  `--rt` or `0px`. `--r` is registered with `@property` so the radius can transition; JS must never write
-  `--r` inline, or CSS can no longer close the lens.
-- The dump is sized from the box: bytes per line from its width and Plex Mono's 0.6em advance, lines from
-  its height. It cycles through the opening words, with real offsets.
-- On touch, lifting the finger keeps the lens open for 1.4 s so the bytes can be read.
+- The name is drawn once into an offscreen canvas, fitted so the longer line fills ~86% of the width
+  (90% on phones), and sampled on a grid. Each sample is a particle sprung to that point.
+- Pointer within `r` pushes particles away; displaced ones draw in the accent colour.
+- The loop **stops** once total motion settles and the pointer is away, and pauses off-screen. Do not make
+  it run forever.
+- Waits for `document.fonts.load('700 100px Geist')` before sampling, or it samples the fallback font.
+- Touch: only a width change re-lays it out (the address bar firing resize would rebuild it mid-scroll).
 
 ---
 
@@ -136,6 +131,10 @@ Telegram is `@ejodocome` and links to `t.me/ejodocome` (the old site linked a di
 
 - **`scrollIntoView({behavior: 'auto'})` inherits CSS smooth scrolling.** Deep links use `'instant'`, twice,
   since fonts arriving moves everything.
+- **Rise words take `margin-right`, not `margin-left` on the next word**, or every wrapped line starts
+  indented.
+- **The reveal observer's bottom margin must be small (-40px).** At -12% the hero's foot, which sits in the
+  bottom 12% of the screen, never revealed.
 - **Reduced motion is `transition: none`, not `0.01ms`.** A tiny duration still starts a transition on every
   property.
 - **The crackme's verdict is reported from one effect watching `cpu`**, never from a state updater: StrictMode

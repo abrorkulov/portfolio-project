@@ -1,90 +1,148 @@
 import { useEffect, useRef } from 'react'
 import BrandIcon from './BrandIcon'
+import { Rise } from './Chrome'
+import { useMagnet } from '../lib/hooks'
 import { Arrow } from './Work'
+import { onScrollFrame } from '../lib/motion'
+import { prefersReducedMotion } from '../lib/env'
 import { useNow } from '../lib/useNow'
 import { about, contact, meta, socials, stack } from '../data/site'
+import type { Social } from '../data/site'
+
+/** A paragraph that lights up word by word as it scrolls through the screen. */
+function ScrollLit({ text }: { text: string }) {
+  const host = useRef<HTMLParagraphElement>(null)
+  useEffect(() => {
+    const el = host.current
+    if (!el) return
+    const words = [...el.querySelectorAll<HTMLElement>('span')]
+    if (prefersReducedMotion()) {
+      words.forEach((w) => (w.dataset.lit = ''))
+      return
+    }
+    return onScrollFrame(() => {
+      const rect = el.getBoundingClientRect()
+      const vh = window.innerHeight
+      // Starts when the top passes 85% of the screen, done when the bottom passes 45%.
+      const t = (vh * 0.85 - rect.top) / (rect.height + vh * 0.4)
+      const lit = Math.round(Math.min(1, Math.max(0, t)) * words.length)
+      words.forEach((w, i) => {
+        if (i < lit) w.dataset.lit = ''
+        else delete w.dataset.lit
+      })
+    })
+  }, [])
+  return (
+    <p ref={host} className="lit" aria-label={text}>
+      {text.split(' ').map((word, i) => (
+        <span key={i} aria-hidden="true">
+          {word}{' '}
+        </span>
+      ))}
+    </p>
+  )
+}
 
 export function About() {
   return (
     <section id="about" className="section">
-      <header className="section-head">
-        <h2>{about.title}</h2>
+      <header className="head">
+        <p className="eyebrow" data-reveal>
+          {about.title}
+        </p>
       </header>
-      <div className="about">
-        <p className="about-lead">{about.lead}</p>
-        <p className="about-body">{about.body}</p>
-        <dl className="spec">
-          {about.spec.map((row) => (
-            <div key={row.key}>
-              <dt>{row.key}</dt>
-              <dd>{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="about-work">
-          <h3>{about.workTitle}</h3>
-          <p>{about.work}</p>
+      <ScrollLit text={`${about.lead} ${about.body}`} />
+      <dl className="facts">
+        {about.spec.map((row, i) => (
+          <div
+            key={row.key}
+            className="fact"
+            data-reveal
+            style={{ '--d': `${i * 70}ms` } as React.CSSProperties}
+          >
+            <dt>{row.key}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+        <div
+          className="fact fact-wide"
+          data-reveal
+          style={{ '--d': '350ms' } as React.CSSProperties}
+        >
+          <dt>{about.workTitle}</dt>
+          <dd>{about.work}</dd>
         </div>
-      </div>
+      </dl>
     </section>
   )
 }
 
 /**
- * The layers, top to bottom. They really are a sequence, by depth, so they are numbered.
- * The deeper the layer, the closer its type gets to what a machine would print. A marker
- * on the left descends with the scroll and lights the layer it has reached.
+ * The layers from the screen down to the metal. The further down, the more the type
+ * looks like what a machine prints, and a line on the left fills as you scroll past.
  */
 export function Stack() {
   const list = useRef<HTMLOListElement>(null)
-
   useEffect(() => {
     const el = list.current
     if (!el) return
-    const rows = [...el.querySelectorAll<HTMLLIElement>('li')]
-    let raf = 0
-    const paint = () => {
-      raf = 0
+    return onScrollFrame(() => {
       const rect = el.getBoundingClientRect()
-      // 0 when the list's top meets the middle of the screen, 1 when its bottom does.
-      const mid = window.innerHeight * 0.55
-      const t = Math.min(1, Math.max(0, (mid - rect.top) / rect.height))
-      el.style.setProperty('--depth', String(t))
-      const reached = Math.min(rows.length - 1, Math.floor(t * rows.length))
-      rows.forEach((row, i) => {
-        if (t > 0 && i === reached) row.dataset.reached = ''
-        else delete row.dataset.reached
-      })
-    }
-    const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(paint)
-    }
-    paint()
-    window.addEventListener('scroll', schedule, { passive: true })
-    window.addEventListener('resize', schedule)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.removeEventListener('scroll', schedule)
-      window.removeEventListener('resize', schedule)
-    }
+      const t = (window.innerHeight * 0.6 - rect.top) / rect.height
+      el.style.setProperty('--depth', Math.min(1, Math.max(0, t)).toFixed(3))
+    })
   }, [])
 
   return (
     <section id="stack" className="section">
-      <header className="section-head">
-        <h2>{stack.title}</h2>
-        <p>{stack.lead}</p>
+      <header className="head">
+        <p className="eyebrow" data-reveal>
+          {stack.title}
+        </p>
+        <Rise text={stack.lead} className="head-title head-mid" />
       </header>
-      <ol ref={list} className="layers">
-        {stack.layers.map((layer, i) => (
-          <li key={layer.title} data-machine={i >= 4 ? '' : undefined}>
-            <span className="layer-depth">{i + 1}</span>
-            <b>{layer.title}</b>
-            <span className="layer-tools">{layer.tools}</span>
-          </li>
-        ))}
-      </ol>
+      <div className="depth">
+        <span className="depth-end">{stack.top}</span>
+        <ol ref={list} className="layers">
+          {stack.layers.map((layer, i) => (
+            <li
+              key={layer.title}
+              data-reveal
+              data-machine={i >= 4 ? '' : undefined}
+              style={{ '--d': `${i * 50}ms` } as React.CSSProperties}
+            >
+              <b>{layer.title}</b>
+              <ul className="tags">
+                {layer.tools.split(', ').map((tool) => (
+                  <li key={tool}>{tool}</li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ol>
+        <span className="depth-end">{stack.bottom}</span>
+      </div>
     </section>
+  )
+}
+
+function SocialButton({ social, primary }: { social: Social; primary: boolean }) {
+  const ref = useMagnet<HTMLAnchorElement>(0.25)
+  return (
+    <a
+      ref={ref}
+      className={primary ? 'social is-primary' : 'social'}
+      href={social.href}
+      target="_blank"
+      rel="noreferrer"
+    >
+      <BrandIcon id={social.id} className="social-icon" />
+      <span className="social-text">
+        <b>{social.label}</b>
+        <span>{social.handle}</span>
+      </span>
+      <Arrow />
+    </a>
   )
 }
 
@@ -92,22 +150,25 @@ export function Contact({ cracked }: { cracked: boolean }) {
   const { time, sky } = useNow()
   return (
     <section id="contact" className="section contact">
-      <h2 className="contact-title">{cracked ? contact.crackedTitle : contact.title}</h2>
-      <p className="contact-note">{cracked ? contact.crackedNote : contact.note}</p>
-      <ul className="socials">
-        {socials.map((social) => (
-          <li key={social.id}>
-            <a href={social.href} target="_blank" rel="noreferrer">
-              <BrandIcon id={social.id} className="social-icon" />
-              <b>{social.label}</b>
-              <span>{social.handle}</span>
-              <Arrow />
-            </a>
-          </li>
+      <p className="eyebrow" data-reveal>
+        {cracked ? contact.crackedNote : contact.note}
+      </p>
+      <Rise
+        key={cracked ? 'cracked' : 'plain'}
+        text={cracked ? contact.crackedTitle : contact.title}
+        className="contact-title"
+      />
+      <div className="socials">
+        {socials.map((social, i) => (
+          <SocialButton key={social.id} social={social} primary={i === 0} />
         ))}
-      </ul>
+      </div>
       <footer className="foot">
-        <p>{time ? `${contact.now} ${time}${sky ? `, ${sky}` : ''}.` : ''}</p>
+        <p>
+          {contact.now}
+          {time ? ` ${time}` : ''}
+          {sky ? `, ${sky}` : ''}
+        </p>
         <p>
           <a href={contact.source} target="_blank" rel="noreferrer">
             {contact.sourceLabel}
