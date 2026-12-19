@@ -23,8 +23,8 @@
   ],
   "start_url": "/",
   "scope": "/",
-  "background_color": "#05060a",
-  "theme_color": "#05060a",
+  "background_color": "#e8e9e5",
+  "theme_color": "#e8e9e5",
   "display": "standalone",
   "description": "A flight from Tashkent to the edge of the galaxy, rendered live in your browser."
 }

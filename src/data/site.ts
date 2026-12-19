@@ -1,9 +1,8 @@
 /**
  * Every string on the site lives here so the components stay presentational.
  *
- * Two kinds of claim, and neither is invented: what Jahongir built, which can be
- * checked against a public repository, and facts about the Solar System, which
- * can be checked against any textbook.
+ * Nothing here is invented: every claim about what Jahongir built can be checked
+ * against a public repository (BandPen is the one exception: its repo is private).
  */
 
 const GH = 'https://github.com/abrorkulov'
@@ -13,46 +12,26 @@ export const meta = {
   role: 'Full-stack engineer',
 }
 
-/** The route, in flight order. Each index is also an integer position on it. */
-export const route = [
-  { id: 'top', name: 'Earth' },
-  { id: 'about', name: 'Moon' },
-  { id: 'bandpen', name: 'Mars' },
-  { id: 'hamshira', name: 'Jupiter' },
-  { id: 'agrovest', name: 'Saturn' },
-  { id: 'maktab', name: 'Uranus' },
-  { id: 'also', name: 'Neptune' },
-  { id: 'clauding', name: 'Clauding' },
-  { id: 'lab', name: 'Pluto' },
-  { id: 'stack', name: 'Milky Way' },
-  { id: 'contact', name: 'Deep field' },
-] as const
-
 export const nav = [
-  { href: '#bandpen', label: 'Work' },
+  { href: '#work', label: 'Work' },
+  { href: '#about', label: 'About' },
   { href: '#lab', label: 'Lab' },
   { href: '#stack', label: 'Stack' },
   { href: '#contact', label: 'Contact' },
 ]
 
-export const hud = {
-  fromHome: 'From Tashkent',
-  light: 'Light',
-}
-
 export const hero = {
-  name: 'Jahongir Abrorkulov',
-  title: 'I build software from right here.',
-  body: 'Full-stack engineer, 16. Web and mobile products on the surface, C++ and reverse engineering underneath.',
-  note: 'Day and night on this Earth are real, right now. The dark side is where it is night.',
-  scroll: 'Scroll to leave orbit',
-  loading: 'Acquiring signal',
-  pin: 'Tashkent',
+  /** The line the x-ray lens reads. Surface first, then what is underneath. */
+  statement: 'Web and mobile products on the surface. C++ and reverse engineering underneath.',
+  who: 'Full-stack engineer, 16. Tashkent, Uzbekistan.',
+  now: 'Building BandPen, an IELTS school with an AI tutor.',
+  hintPointer: 'Move the pointer across this screen to look underneath.',
+  hintTouch: 'Drag sideways across this screen to look underneath.',
 }
 
 export const about = {
-  label: 'The Moon',
-  title: 'Most full-stack stops at the database. I kept digging.',
+  title: 'About',
+  lead: 'Most full-stack stops at the database. I kept digging.',
   body: 'I ship products people can open and use, then I go underneath to see how a machine actually runs them: through memory, into the instructions, one byte at a time.',
   spec: [
     { key: 'Based in', value: 'Tashkent, Uzbekistan' },
@@ -61,36 +40,14 @@ export const about = {
     { key: 'Started', value: 'Frontend, MARS IT School' },
     { key: 'Building now', value: 'BandPen' },
   ],
+  workTitle: 'How I work',
+  work: 'Claude is the one AI I build with. I bring the idea and make the calls, and it helps turn them into working software, fast.',
 }
-
-/** Shown mid-flight, in the empty part of each leg. All figures are averages. */
-export const legs = [
-  { line: 'The Moon. 384,400 km.', sub: 'Light crosses that in 1.3 seconds.' },
-  {
-    line: 'What I have shipped, in the order you reach it.',
-    sub: 'That is the Sun. Mars comes first, 228 million km from it.',
-  },
-  {
-    line: 'Through the asteroid belt.',
-    sub: 'Jupiter next: 778 million km from the Sun. Sunlight takes 43 minutes.',
-  },
-  { line: 'Saturn.', sub: '1.4 billion km. Sunlight takes 79 minutes.' },
-  { line: 'Uranus.', sub: '2.9 billion km. It rolls around the Sun on its side.' },
-  { line: 'Neptune.', sub: '4.5 billion km. The Sun is just a very bright star now.' },
-  { line: 'This is where the maps stop.', sub: 'The next world is not on any of them.' },
-  {
-    line: 'That bright star is the Sun.',
-    sub: '5.9 billion km behind us. Past the last planet, I take things apart.',
-  },
-  { line: 'Leaving.', sub: 'From here on, everything you can see is a star.' },
-  { line: 'The Milky Way is a dot now.', sub: 'One of about two trillion.' },
-]
 
 export type Photo = { src: string; alt: string; caption: string }
 
 export type Project = {
   id: string
-  world: string
   title: string
   kind: string
   status: string
@@ -101,18 +58,20 @@ export type Project = {
   live?: string
   image?: string
   imageAlt?: string
-  album?: Photo[]
+  gallery?: Photo[]
   /** A project with no public build gets how it works instead of a screenshot. */
   roles?: { name: string; does: string }[]
 }
 
 export const work = {
+  title: 'Selected work',
+  lead: 'Products I have built. BandPen is where my time goes now.',
   sourceLabel: 'Source',
   liveLabel: 'Open live',
+  rolesTitle: 'How it works',
   projects: [
     {
       id: 'bandpen',
-      world: 'Mars',
       title: 'BandPen',
       kind: 'IELTS school with an AI tutor',
       status: 'My full focus, in active development',
@@ -128,7 +87,7 @@ export const work = {
         'Gemini API',
         'Playwright',
       ],
-      album: [
+      gallery: [
         {
           src: '/work/bandpen-review.webp',
           alt: 'An essay marked in red pen beside its band report, labelled as an example',
@@ -158,7 +117,6 @@ export const work = {
     },
     {
       id: 'hamshira',
-      world: 'Jupiter',
       title: 'HamshiraGo',
       kind: 'Home nursing service',
       status: 'In active development',
@@ -174,7 +132,6 @@ export const work = {
     },
     {
       id: 'agrovest',
-      world: 'Saturn',
       title: 'AgroVest',
       kind: 'B2B contract farming',
       status: 'Live, frontend',
@@ -188,9 +145,8 @@ export const work = {
     },
     {
       id: 'maktab',
-      world: 'Uranus',
       title: 'Maktab AI',
-      kind: 'Learning network, hackathon',
+      kind: 'Learning network, built at a hackathon',
       status: 'Live',
       summary:
         'Classmates learning together: a homework scanner, one-minute cheat sheets, exam cards and class-versus-class battles. Built for a school hackathon, in three languages.',
@@ -202,7 +158,6 @@ export const work = {
     },
   ] as Project[],
   also: {
-    label: 'Neptune',
     title: 'Also built',
     items: [
       {
@@ -239,57 +194,28 @@ export const work = {
   },
 }
 
-/** The one made-up world on the route, and it says so. */
-export const clauding = {
-  label: 'Not on any NASA map',
-  title: 'Clauding',
-  body: 'Every other world on this route is real. This one I made up, because it is where the work happens now. Claude is the one AI I build with. I bring the idea and make the calls, and it helps turn them into working software, fast.',
-  spec: [
-    { key: 'Orbit', value: 'Somewhere past Neptune' },
-    { key: 'Surface', value: 'Mostly diffs' },
-    { key: 'Crew', value: 'One human, one Claude' },
-  ],
-  note: 'Yes, it helped write this sentence.',
-}
-
 export const lab = {
-  label: 'Pluto',
-  title: 'Not officially a planet. Not officially allowed.',
+  title: 'Lab',
+  lead: 'This function refuses everyone.',
   intro:
-    'This function refuses everyone. It is real x86 machine code, running on a small emulator in your browser. Make it return 1: find the key, or change one byte.',
+    'It is real x86 machine code, running on a small emulator in your browser. Make it return 1: find the key, or change one byte.',
   file: 'crackme.bin',
   keyLabel: 'Key',
   hints: [
     'Follow the branch at 0x40100D. It decides everything.',
     '75 is JNE: jump if not equal. 74 is JE: jump if equal. Click the 75 in the hex view and type 74.',
   ],
-  hintButton: 'Hint',
+  hintButton: 'Show a hint',
   autoButton: 'Patch it for me',
   granted: 'Access granted',
   byKey: 'You found the key.',
   byPatch: 'You patched the binary.',
   grantedNote: 'That was eight instructions. Real binaries have millions. That is the fun part.',
-  writeup: {
-    title: 'cs2-cheat',
-    quote: 'Playing with cheats is bad.',
-    quoteSource: 'The description of my own repository',
-    body: 'An external C++ overlay for Counter-Strike 2, and the project that taught me how a program looks from the outside. It attaches, reads the process’s memory, and rebuilds the world from raw bytes.',
-    repo: `${GH}/cs2-cheat`,
-    repoLabel: 'Read the source',
-    modules: [
-      { file: 'MemoryMgr', does: 'Attaches to the process, batches and caches its memory reads' },
-      { file: 'Offsets', does: 'Where the game keeps what, kept apart from the logic' },
-      { file: 'Entity, Bone', does: 'Rebuilds players and skeletons from raw structures' },
-      { file: 'View', does: 'Projects 3D world positions onto the 2D screen' },
-      { file: 'ESP, Radar', does: 'Draws what was reconstructed' },
-      { file: 'OS-ImGui', does: 'The overlay window on top of the game' },
-    ],
-  },
 }
 
 export const stack = {
-  label: 'The Milky Way',
-  title: 'Everything I work with, from the screen down to the instruction.',
+  title: 'Stack',
+  lead: 'Everything I work with, from the screen down to the instruction.',
   layers: [
     { title: 'Interface', tools: 'React, TypeScript, React Native, Expo, Tailwind, WebGL' },
     { title: 'Services', tools: 'Node.js, Express, FastAPI, Zod, JWT, Python, LLM APIs' },
@@ -309,21 +235,18 @@ export type Social = {
 }
 
 export const contact = {
-  title: 'About two trillion galaxies. Only one has me in it.',
+  title: 'Write to me',
   note: 'Telegram is the fastest way to reach me.',
-  /** Swapped in if the visitor beat the crackme back at Pluto. */
+  /** Swapped in if the visitor beat the crackme in the lab. */
   crackedTitle: 'You got in.',
   crackedNote: 'You beat the crackme. Message me and tell me how you did it.',
   now: 'Now in Tashkent',
-  back: 'Return to Tashkent',
-  credits:
-    'Rendered live in your browser with raw WebGL2. The 9,096 brightest stars are real and in their real places (Yale Bright Star Catalog). Planet and sky maps from NASA data, Solar System Scope, CC BY 4.0. Pluto: NASA, New Horizons.',
   source: 'https://github.com/abrorkulov/portfolio-project',
   sourceLabel: 'Site source',
 }
 
 export const socials: Social[] = [
-  { id: 'telegram', label: 'Telegram', handle: '@ejodocome', href: 'https://t.me/abrorkulov' },
+  { id: 'telegram', label: 'Telegram', handle: '@ejodocome', href: 'https://t.me/ejodocome' },
   { id: 'github', label: 'GitHub', handle: 'abrorkulov', href: 'https://github.com/abrorkulov' },
   {
     id: 'linkedin',

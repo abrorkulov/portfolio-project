@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { BASE, LOCK_OFFSET, PROGRAM, boot, disassemble, hex, step } from '../lib/x86'
 import type { Cpu } from '../lib/x86'
 import { prefersReducedMotion } from '../lib/env'
-import { firePulse } from '../lib/telemetry'
 import { lab } from '../data/site'
 
 type Props = {
@@ -47,7 +46,6 @@ export default function Lab({ onCracked }: Props) {
     if (end.eax === 1) {
       say('access granted')
       setMethod(usedPatch ? 'patch' : 'key')
-      firePulse()
       onCracked()
     } else {
       say('access denied')
@@ -166,14 +164,14 @@ export default function Lab({ onCracked }: Props) {
   const granted = method !== null
 
   return (
-    <section id="lab" className="stop stop-flow">
+    <section id="lab" className="section">
+      <header className="section-head">
+        <h2>{lab.title}</h2>
+        <p>
+          <b>{lab.lead}</b> {lab.intro}
+        </p>
+      </header>
       <div className="lab-inner">
-        <header className="panel lab-head">
-          <p className="label">{lab.label}</p>
-          <h2 className="title">{lab.title}</h2>
-          <p className="body">{lab.intro}</p>
-        </header>
-
         <div className="lab-debug">
           <div className={granted ? 'debugger is-granted' : 'debugger'}>
             <div className="dbg-bar">
@@ -352,28 +350,6 @@ export default function Lab({ onCracked }: Props) {
               </p>
             </div>
           </div>
-        </div>
-
-        <div className="notes panel">
-          <h3 className="title title-project">{lab.writeup.title}</h3>
-          <blockquote>
-            <p>“{lab.writeup.quote}”</p>
-            <cite>{lab.writeup.quoteSource}</cite>
-          </blockquote>
-          <p className="body">{lab.writeup.body}</p>
-          <dl className="layers">
-            {lab.writeup.modules.map((module) => (
-              <div key={module.file}>
-                <dt>{module.file}</dt>
-                <dd>{module.does}</dd>
-              </div>
-            ))}
-          </dl>
-          <p className="links">
-            <a href={lab.writeup.repo} target="_blank" rel="noreferrer">
-              {lab.writeup.repoLabel}
-            </a>
-          </p>
         </div>
       </div>
     </section>

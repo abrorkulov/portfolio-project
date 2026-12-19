@@ -1,8 +1,9 @@
 # CLAUDE.md — abrorkulov.uz
 
 Personal site for **Jahongir Abrorkulov** (16, Tashkent, Uzbekistan): full-stack engineer who also
-goes below the API (C++, process memory, reverse engineering). React + Vite + raw WebGL2, deployed
-on Vercel at `abrorkulov.uz`.
+goes below the API (C++, process memory, reverse engineering). React + Vite, deployed on Vercel at
+`abrorkulov.uz`. It is the link he sends with job applications, so it has to read as a professional's
+site in the first thirty seconds.
 
 All copy is in **English**.
 
@@ -10,25 +11,27 @@ All copy is in **English**.
 
 ## The idea
 
-**Not a space-themed website: space, rendered live, with a website floating in it.** The page is one
-continuous camera flight. Scrolling moves the camera; there are no sections sliding past.
+**Surface and underneath.** The opening line says it: "Web and mobile products on the surface. C++ and
+reverse engineering underneath." An x-ray lens follows the pointer across the first screen, and where it
+passes the page gives way to its own bytes: the opening text as UTF-8, in a real hex dump. That lens is
+the one memorable thing. Everything around it is quiet.
 
-| at | id | world | what is there |
-|---|---|---|---|
-| 0 | `#top` | Earth | The real Earth now: the night side is where night is. Tashkent is pinned, with live time and weather. |
-| 1 | `#about` | Moon | Earthrise over the lunar horizon. The one sentence that says who he is. |
-| 2 | `#bandpen` | Mars | BandPen, the owner's main project, with a stack of paper prints (`Album`) |
-| 3 | `#hamshira` | Jupiter | HamshiraGo |
-| 4 | `#agrovest` | Saturn | AgroVest |
-| 5 | `#maktab` | Uranus | Maktab AI |
-| 6 | `#also` | Neptune | Everything else, JobFinder first |
-| 7 | `#clauding` | Clauding | A made-up planet about building with Claude. It says it is made up. |
-| 8 | `#lab` | Pluto | The x86 crackme and `cs2-cheat`. "Not officially a planet. Not officially allowed." |
-| 9 | `#stack` | Milky Way | The camera pulls out of the disc until the whole galaxy is in frame. |
-| 10 | `#contact` | Deep field | Thousands of galaxies, the contact links, and a button that flies back to Tashkent. |
+| id | what is there |
+|---|---|
+| `#top` | The statement with the x-ray lens. Who he is, what he is building, a one-line hint. |
+| `#work` | BandPen (gallery of five screenshots), HamshiraGo (how it works, no public build), AgroVest, Maktab AI |
+| `#also` | Everything else, JobFinder first |
+| `#about` | The one sentence that says who he is, the facts table, how he works with Claude |
+| `#lab` | The x86 crackme, running in an emulator |
+| `#stack` | Seven layers, numbered by depth, from Interface down to Machine |
+| `#contact` | Telegram, GitHub, LinkedIn, Tashkent time and weather |
 
-The previous version was huge type in black and orange. The owner rated it 5/10: "just a style".
-**Do not bring back big type or neon.** The wow is the world; type stays small and quiet.
+History: the first version was huge type in black and orange ("just a style", 5/10). The second was a live
+WebGL flight through the Solar System with a project on each planet. The owner found it beautiful but
+childish for job applications, and asked for something minimal and animated, with **no gradients and nothing
+that looks like generic AI design**. The space engine is in git history (before the `redesign` branch) if a
+piece of it is ever wanted again. The `cs2-cheat` write-up was removed on purpose: it reads badly to a
+recruiter. Do not bring it back. The crackme stays.
 
 ---
 
@@ -52,135 +55,91 @@ There is **no test suite**. Verification = typecheck + lint + build + looking at
 
 ## Architecture
 
-Vite + React 18. **No router, no CSS framework, no animation library, no 3D library.** The only runtime
-dependencies are `react` and `react-dom`. Do not add three.js, GSAP or Tailwind back without a reason
-the existing tools cannot cover.
+Vite + React 18. **No router, no CSS framework, no animation library.** The only runtime dependencies are
+`react` and `react-dom`. Every animation is CSS or a few lines of `requestAnimationFrame`.
 
 ```
-index.html            Meta/SEO/JSON-LD, preloads, the .js class set before first paint
-api/contact.ts        Vercel edge function forwarding to a Telegram bot. Nothing posts to it; kept
-                      because its environment variables exist and a contact form may come back.
-src/main.tsx          Entry. Registers the service worker (PROD only). The devtools greeting.
-src/App.tsx           Stops and legs in order, `data-here`, deep links, the `cracked` state.
-src/index.css         The entire stylesheet. Hand-written.
-src/data/site.ts      Every string on the site, and the route.
-public/space/         Planet maps as webp. public/space/stills/ is the fallback for no WebGL.
-public/fonts/         Self-hosted woff2: Jost and IBM Plex Mono.
-public/work/          Project screenshots.
-public/sw.js          Service worker. Read the fetch-handler comment before touching it.
+index.html              Meta/SEO/JSON-LD, font preload
+api/contact.ts          Vercel edge function forwarding to a Telegram bot. Nothing posts to it.
+src/main.tsx            Entry. Registers the service worker (PROD only). The devtools greeting.
+src/App.tsx             Sections in order, deep links, the `cracked` state.
+src/index.css           The entire stylesheet. Hand-written.
+src/data/site.ts        Every string on the site.
+src/components/
+  Header.tsx            Name, section links (current one underlined), Tashkent time, scroll hairline
+  Hero.tsx              The statement and the x-ray lens
+  Work.tsx              Projects, the gallery, Also built, the Arrow icon
+  Sections.tsx          About, Stack (depth marker), Contact and footer
+  Lab.tsx               The crackme debugger
+  BrandIcon.tsx         Inline Telegram, GitHub, LinkedIn marks
+src/lib/                x86.ts (the emulator), useNow.ts (Tashkent time and weather), env.ts
+public/fonts/           Self-hosted woff2: Schibsted Grotesk (variable) and IBM Plex Mono
+public/work/            Project screenshots
+public/og.png           1200×630 share card: a capture of the hero with the lens open
+public/sw.js            Service worker. Read the fetch-handler comment before touching it.
 ```
-
-### `src/space/` (a lazy chunk, loaded after the page text is up)
-
-| File | Role |
-|---|---|
-| `solar.ts` | Where everything is, today. Real planet longitudes and Earth's real spin, in doubles. |
-| `path.ts` | Each stop's camera shot, and `blendPose`, the flight between two of them. |
-| `engine.ts` | The WebGL2 loop: passes, textures, adaptive quality, telemetry. |
-| `shaders.ts` | All GLSL. Sky, stars, Sun, Earth, other bodies, galaxy, deep field, bloom, composite. |
-| `galaxy.ts` | The seeded Milky Way and deep-field point clouds. |
-| `starfield.ts` | The sky: the real catalog plus generated faint stars, and the ecliptic-to-galactic rotation. |
-
-### `src/lib/`
-
-`route.ts` (scroll position → position on the route), `telemetry.ts` (engine → instruments, outside
-React), `x86.ts` (the emulator), `useNow.ts` (Tashkent time and weather), `env.ts`.
-
-### `src/components/`
-
-`Space` (mounts the engine, the pin, the stills fallback), `Hud` (bar, route rail, distance readout),
-`Stops` (Hero, About, ProjectStop, Also, Clauding, Stack, Contact, Leg), `Album`, `Lab`, `BrandIcon`.
-
----
-
-## How the flight works
-
-- **Stops hold, legs move.** `routePosition` returns an exact integer while a stop's section is on screen
-  and a fraction across a leg, measured from the DOM. So a stop can be any height (`#lab` is tall).
-- **A flight is two exponential zooms, not a line** (`blendPose`). Distance from the planet left and
-  closeness to the next grow exponentially, so a disc changes size at a constant rate on screen. Linear
-  interpolation keeps the next planet an invisible dot until the last few percent, then slams it in.
-- **Each zoom runs along the shot's own axis.** A direct line from a sunward camera to an outer planet goes
-  through the planet.
-- **All positions are doubles in JS; shaders only see camera-relative values.** Nothing this big fits a float.
-- **The Milky Way is a second camera in kiloparsecs**, starting at the Sun's place in the disc. Past Pluto the
-  solar scene fades as the galaxy fades in around it.
-
----
-
-## What is true, and what is not
-
-Claims are the point of this site, so this is worth being exact about.
-
-**Real:** The 9,096 brightest stars (Yale Bright Star Catalog, `public/space/stars.bin`) in their true positions, brightness and colour, and the Milky Way panorama, aligned through the true galactic rotation. Pluto's map (NASA, New Horizons). Earth's spin and day/night to the minute (GMST + the Sun's mean longitude, the subsolar point has
-been checked against the clock). Planet longitudes for the date (mean elements, circular orbits, good to a few
-degrees). Every distance and light-time in the readout. The bytes and instructions in the crackme.
-
-**Deliberately not real, and never claimed:**
-- Clauding does not exist. Its orbit, size and map (`clauding.webp`, painted procedurally) are invented, and the page says "Not on any NASA map". Do not use Anthropic's logo on it: nothing here may look affiliated.
-- The Moon is at half its real distance and held at a fixed angle to the Sun, so Earthrise is never a dark disc.
-- Clouds are a fixed map that drifts slowly, not today's weather.
-- Atmosphere shell is thickened threefold, with coefficients scaled to keep the colour, or it would not show.
-- Fainter stars are generated (`starfield.ts`), thickening toward the true galactic plane.
-- New Horizons never saw Pluto's south. `pluto.webp` fills it with dim averaged terrain, and the camera faces the heart.
-- The asteroid belt is far denser than the real one, which is nearly empty. It is a moment, not a measurement.
-- Moons sit at real orbital distances, but where along the orbit is chosen for the shot.
-- Uranus's axis is set from the shot so its rings are open, and the Sun is always placed right of frame.
-- Each planet's camera slides around the planet-Sun line to find the Milky Way (`skyScore`). Lighting is unchanged and
-  the sky is never moved, so the framing differs slightly by date.
-
-**Everything about Jahongir must be checkable against a public repo.** No metrics, client names or tools he has
-not used. And check a `*.vercel.app` URL is his before linking it: `hackaton`, `job-finder`, `farm-platform`,
-`sotuv-sayt`, `hamshirago-web` and `bozor-marketplace` on vercel.app all belong to strangers. Compare against the
-repo's stack and `<title>`. JobFinder links to source only, because its live `/jobs` calls `localhost:5000`.
-BandPen is the one exception to "checkable": its repo is private, so it has no source link. It has no live link
-until the owner opens it to the public. Its screenshots come from a local demo account, never from real students.
-
-**Texture credit is a licence condition, not a courtesy:** the planet and sky maps are Solar System Scope, CC BY 4.0, via
-Wikimedia Commons. Pluto is NASA (public domain). The star catalog is the Yale BSC5. The line in `contact.credits` must stay.
 
 ---
 
 ## Design rules
 
-- **Type:** Jost (voice, weights 200–400) and IBM Plex Mono (anything an instrument would print). Body 15px, largest
-  heading about 50px. If something needs emphasis it gets a weight, not a size.
-- **Colour:** `--space #05060a`, `--star #ebe8e1` at three strengths, one accent `--sun #d3bf94`. Nothing glows
-  that is not a star. Colour comes from the planets.
-- **Panels** sit left, the world right, on a soft radial scrim (`.panel::before`), because what ends up behind the
-  words depends on the hour: sometimes it is the lights of Europe.
-- **The album is the one exception to the palette:** warm paper and BandPen's red pen, because a print on paper in the middle of space is the point. It stays on `#bandpen`.
-- **Phones:** the world on top, words below over a gradient, and the readout moves to the top.
-- **Earth is framed by sliding along Tashkent's latitude** toward the terminator (`orbitDirection`). A great-circle
-  slide ended up over the Arctic, looking at the pole, and the map stopped looking like Earth.
+- **Colour:** paper `#e8e9e5`, sheet `#f3f3f0` (debugger, image backgrounds), ink `#161616`, graphite
+  `#62635e`, rule `#c5c6c0`, and one accent, ultramarine `#2236f0`. **Blue only ever means the machine:**
+  the bytes under the lens, the instruction pointer, a patched byte, the reached stack layer, keyboard focus,
+  "Access granted". It is never used to decorate a headline.
+- **No gradients, shadows, glows, rounded cards or glass.** Structure comes from hairline rules and a
+  12-column grid. Full-width ink rules open each section; lighter rules separate rows.
+- **Type:** Schibsted Grotesk for everything a person would say. IBM Plex Mono only for what a machine would
+  print: the hex dump, the debugger, and the deeper three stack layers (Native, Memory, Machine), whose type
+  turns monospace on purpose. Body 17px. Display sizes are the hero statement and "Write to me" only.
+  Sentence case everywhere. No all-caps labels, no labels above headings.
+- **Numbers only for real sequences.** The stack layers are numbered because they are ordered by depth.
+  Projects are not numbered.
+- **Motion answers the visitor.** The lens follows the pointer, the gallery wipes in from the side you went,
+  the debugger steps through instructions, the stack marker descends with the scroll, "Access granted" opens.
+  The only motion nobody asked for is the lens crossing the statement once on arrival, so it can be found.
+  No fade-up-on-scroll for sections.
+- **Phones:** single column, nav moves to a second row of the bar, the lens works with a sideways drag
+  (`touch-action: pan-y` keeps vertical scrolling).
+
+---
+
+## The x-ray lens (`Hero.tsx`)
+
+- The bytes layer is a `<pre>` over the whole hero box with an opaque paper background, clipped by
+  `clip-path: circle(var(--r) at var(--x) var(--y))`. The ring is a separate element at the same place.
+- Position goes into `--x`/`--y` and the target radius into `--rt`, written straight onto the element:
+  moving the pointer never renders React. `data-lens` (`on`, `off`, `sweep`) decides whether `--r` takes
+  `--rt` or `0px`. `--r` is registered with `@property` so the radius can transition; JS must never write
+  `--r` inline, or CSS can no longer close the lens.
+- The dump is sized from the box: bytes per line from its width and Plex Mono's 0.6em advance, lines from
+  its height. It cycles through the opening words, with real offsets.
+- On touch, lifting the finger keeps the lens open for 1.4 s so the bytes can be read.
+
+---
+
+## Truth rules
+
+**Everything about Jahongir must be checkable against a public repo.** No metrics, client names or tools he
+has not used. Check a `*.vercel.app` URL is his before linking it: `hackaton`, `job-finder`, `farm-platform`,
+`sotuv-sayt`, `hamshirago-web` and `bozor-marketplace` on vercel.app all belong to strangers. Compare against
+the repo's stack and `<title>`. JobFinder links to source only, because its live `/jobs` calls
+`localhost:5000`. BandPen is the one exception to "checkable": its repo is private, so it has no source link
+and no live link until the owner opens it. Its screenshots come from a local demo account, never from real
+students.
+
+Telegram is `@ejodocome` and links to `t.me/ejodocome` (the old site linked a different handle to it).
 
 ---
 
 ## Bugs worth remembering
 
-Each of these happened, and each comes back the moment someone tidies the code:
-
-- **Never derive mip levels from screen derivatives on a sphere.** Longitude wraps, and derivatives are garbage at a
-  disc's edge: a seam pole to pole and a dotted line round the limb. `mapLod` computes it from the ray.
-- **Clamp `ndv` in limb darkening**, or the last pixel of the limb goes black and the disc gets a dashed outline.
-- **`b*b - |ro|^2` shimmers at distance.** Sphere tests use the cross product.
-- **`data-here` is written directly, never through `className`.** React rewrites className on any render that changes
-  it. The debugger once vanished at the exact moment it was beaten, and its state class now lives on a child.
-- **`scrollIntoView({behavior: 'auto'})` inherits CSS smooth scrolling.** Deep links use `'instant'`, twice, since fonts
-  arriving moves everything.
-- **Reduced motion is `transition: none`, not `0.01ms`.** A tiny duration still starts a transition on every property.
-- **The crackme's verdict is reported from one effect watching `cpu`**, never from a state updater: StrictMode runs
-  updaters twice.
-- **Adaptive quality must not measure the deliberately skipped frames.** Half-rate holding at 60 Hz reads as 33 ms a
-  frame, and counting it dropped every machine to minimum resolution just for standing still.
-- **On a touch device only a change of width counts as a resize.** The address bar sliding away fires `resize` on every
-  scroll direction change. Rebuilding for it hitches and jumps the planet. Emulation does not show this; a real phone does.
-- **Phone framing is fitted, not scaled** (`fittedDistance`). A phone sees about 14 degrees across where a laptop sees 48.
-- **Scrims under text need a long eased ramp.** A short one reads as a straight line ruled across the planet.
-- **The sky panorama is flipped:** galactic longitude runs left and south is at the top. Checked against where the
-  Magellanic Clouds fall. Its own stars were removed offline, because at this field of view they are soft blobs.
-- **Galaxy particle size is capped while inside the disc.** Uncapped, nearby ones become blurry dinner plates and the
-  screen turns to white soup.
+- **`scrollIntoView({behavior: 'auto'})` inherits CSS smooth scrolling.** Deep links use `'instant'`, twice,
+  since fonts arriving moves everything.
+- **Reduced motion is `transition: none`, not `0.01ms`.** A tiny duration still starts a transition on every
+  property.
+- **The crackme's verdict is reported from one effect watching `cpu`**, never from a state updater: StrictMode
+  runs updaters twice.
 
 ---
 
@@ -190,42 +149,27 @@ Each of these happened, and each comes back the moment someone tidies the code:
 int check(int key) { return (key ^ 0x5A5A) == 0x1337 }   // key is 0x496D
 ```
 
-Two ways in, both real: the key, or the one-byte patch `75 → 74` (JNE → JE) at `0x40100D`. Unknown bytes fault as an
-illegal instruction; a jump outside the image is an access violation; runs stop at 256 steps, and past 24 a run stops
-animating so a patched loop never holds the visitor. Winning fires a warp through the stars and changes the contact page.
-
----
-
-## Performance
-
-- First load: HTML + CSS + about 58 kB gz of JS. The engine (15 kB gz) and Earth's maps follow; further planets load
-  when the camera is about two stops away. About 4 MB in total if someone flies the whole route.
-- **Quality falls before frame rate does:** render scale steps down to 0.6, one way only, so the picture never pulses.
-  Each body is scissored to its own disc, so only a planet filling the screen costs a full screen of shading.
-- **Holding still, every other frame is skipped.**
-- No WebGL2, reduced motion, or Save-Data: `Space` shows `public/space/stills/<stop>.webp` instead.
-- Regenerate stills after changing a shot; they are real captures of the engine.
+Two ways in, both real: the key, or the one-byte patch `75 → 74` (JNE → JE) at `0x40100D`. Unknown bytes fault
+as an illegal instruction; a jump outside the image is an access violation; runs stop at 256 steps, and past 24
+a run stops animating so a patched loop never holds the visitor. Winning opens "Access granted" under the
+debugger and changes the contact heading to "You got in."
 
 ---
 
 ## Service worker (`public/sw.js`) — read before editing
 
-Navigation requests are **network-first**; only `/assets/*` (content-hashed) is cache-first. It was cache-first on
-everything with a fixed cache name, which meant every deploy served returning visitors a stale `index.html` pointing
-at asset hashes that no longer existed → **blank white page**. If you change the strategy, bump `CACHE_NAME`.
+Navigation requests are **network-first**; only `/assets/*` (content-hashed) is cache-first. It was cache-first
+on everything with a fixed cache name, which meant every deploy served returning visitors a stale `index.html`
+pointing at asset hashes that no longer existed → **blank white page**. If you change the strategy, bump
+`CACHE_NAME`.
 
 ---
 
 ## Verifying
 
-Driven over CDP from a Node script using the built-in `WebSocket` (no puppeteer), against
-`--headless=new --use-angle=swiftshader --enable-unsafe-swiftshader`, which runs WebGL2 in software at about 4 fps.
-
-- **This says nothing about frame rate on a real GPU.** It checks pictures and logic only.
-- At 4 fps the camera's easing takes seconds to settle. Wait 6+ seconds after scrolling before a screenshot.
-- Phones: `Emulation.setDeviceMetricsOverride` with `mobile: true`. Reduced motion: `Emulation.setEmulatedMedia`.
-- Set `scrollBehavior = 'auto'` first, or a long smooth scroll is still in flight when the screenshot fires.
-- The Chrome extension's automation tab sits in a background window where rAF never ticks: not a bug in the site.
+Screenshots over CDP from a Node script using the built-in `WebSocket` (no puppeteer) against headless Chrome.
+Set `document.documentElement.style.scrollBehavior = 'auto'` first, or a smooth scroll is still in flight when
+the screenshot fires. Phones: `Emulation.setDeviceMetricsOverride` with `mobile: true`.
 
 ---
 
@@ -233,5 +177,5 @@ Driven over CDP from a Node script using the built-in `WebSocket` (no puppeteer)
 
 1. **Real screenshots for HamshiraGo.** Set `image` on the project in `site.ts`.
 2. **Connect JobFinder's production API**, then add its `live` URL.
-3. **Decide about `api/contact.ts`.** Nothing posts to it. Either bring a form back or delete the file and its two
-   Vercel environment variables (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).
+3. **Decide about `api/contact.ts`.** Nothing posts to it. Either bring a form back or delete the file and its
+   two Vercel environment variables (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).
