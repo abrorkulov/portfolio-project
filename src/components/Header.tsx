@@ -28,7 +28,7 @@ export default function Header({ home }: { home: boolean }) {
       })
       if (!under) return
       const { backgroundColor, color } = getComputedStyle(under)
-      // Over the sea there is no bar, only the words.
+      // Over the city there is no bar, only the words.
       const clear = (under as HTMLElement).dataset.bar === 'clear'
       el.style.backgroundColor = clear ? 'transparent' : backgroundColor
       el.dataset.clear = clear ? 'yes' : 'no'

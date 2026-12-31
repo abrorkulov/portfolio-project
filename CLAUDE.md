@@ -11,17 +11,16 @@ All copy is in **English**.
 
 ## The idea
 
-**The page goes down, and the scroll is the camera.** It opens on a sea in 3D: the name stands in it as blocks
-the size of buildings, with a sun behind it by day and a moon by night (Tashkent time). Scrolling drops the camera
-through the surface, where the letters turn into their own bytes, and then past one monument per project, each in its
-own layer of water. The last one is an eye, and the way on is through its pupil. After that the page is a page
-again: six projects that work, who he is, the stack as seven strata, the crackme at the bottom, and the shore.
+**A city at night that is a circuit board, and the scroll is the camera.** The page opens high over a dark town. The power
+comes back block by block and the lights spell JAHONGIR. Scrolling drops the camera over the name and down to a highway of
+copper, past one landmark per project, and into the processor at the end of the road. After that the page is a page again:
+six projects that work, who he is, the stack as seven strata, the crackme, and a skyline with one lit window.
 
 **A project is shown by doing a small part of its real job**, not by a card with a screenshot.
 
 | id | what is there |
 |---|---|
-| `#top` | The dive (`src/dive/`). Without WebGL 2 or with reduced motion it is the flat waterline (`Hero.tsx`) instead. |
+| `#top` | The city (`src/city/`). Reduced motion gets one still frame of it; no WebGL 2 gets the name in type. |
 | `/work` | Eight posters, one flat drawing per project. Each opens `/work/<id>`. |
 | `#try` | "Now touch them": the six working panels below |
 | `#bandpen` | An essay marked in red pen, one mistake at a time |
@@ -33,7 +32,7 @@ again: six projects that work, who he is, the stack as seven strata, the crackme
 | `#about` | Who he is, the facts table, how he works with Claude |
 | `#stack` | Seven strata, pinned while you scroll through them |
 | `#lab` | The x86 crackme, running in an emulator |
-| `#contact` | A bottle with a letter on the shore, Telegram, GitHub, LinkedIn, Tashkent time and weather |
+| `#contact` | A skyline that lights up under the pointer, Telegram, GitHub, LinkedIn, Tashkent time and weather |
 
 **Project pages** (`/work/bandpen`, `goblin`, `shtat`, `rosa`, `hours`, `birkun`, `hamshira`, `spectator`): a cover that
 is a picture of the project, two or three scenes, what it is built with, and the next project. No two covers share
@@ -44,8 +43,9 @@ JobFinder and the other frontend sites were taken off on purpose. Do not bring t
 
 History: huge type in black and orange ("just a style", 5/10); a WebGL flight through the Solar System (beautiful,
 but childish for job applications); a minimal grey layout with an x-ray lens (too plain); a flat version of
-this one ("fine, but I want something grander, with a wow effect"). This version is the same idea at full scale. Standing rules from the owner: **no gradients, and nothing that looks
-like generic AI design**. The `cs2-cheat` write-up was removed on purpose: it reads badly to a recruiter. Do not
+this one ("fine, but I want something grander, with a wow effect"); a dive through a 3D sea past monuments ("banal and very
+strange", rejected outright, do not bring back water, waves or bottles). The city was his pick. Standing rules from the owner: **nothing that looks like generic AI
+design**, and no gradients on the page itself (light, fog and bloom live inside the city only). The `cs2-cheat` write-up was removed on purpose: it reads badly to a recruiter. Do not
 bring it back. The crackme stays.
 
 ---
@@ -71,7 +71,7 @@ There is **no test suite**. Verification = typecheck + lint + build + looking at
 ## Architecture
 
 Vite + React 18. **No router library, no CSS framework, no animation library.** The runtime dependencies are
-`react`, `react-dom` and `three`, which only `src/dive/scene.ts` imports and which loads after the page is up.
+`react`, `react-dom` and `three`, which only `src/city/` imports and which loads after the page is up.
 Every other animation is CSS or a few lines of `requestAnimationFrame`.
 
 ```
@@ -84,28 +84,29 @@ src/data/site.ts        Every string on the site.
 src/data/projects.ts     The eight projects in order, with the ground of each page
 src/data/pages.ts        Every string on the project pages
 src/data/glyphs.ts      Words saved as outlines (Anybody), for the name and the strata
-src/dive/
-  Dive.tsx              The section: scroll, words over the water, the rail, the fallback
-  scene.ts              Camera path, sea, name, fish, bubbles, cables, New Year fireworks
-  monuments.ts          Eight monuments, built from primitives, each with a `move()`
-  print.ts              The shaders
+src/city/
+  City.tsx              The section: scroll, words over the city, the rail, the fallbacks
+  plan.ts               How the scroll is spent, and the colour of each stop. No three.js in here.
+  layout.ts             The map: road, stops, how tall a building may be at a point, copper routing
+  scene.ts              Town, traffic, camera path, reflections, bloom, quality ladder
+  landmarks.ts          Eight landmarks and the processor, each with a `move()`
+  shade.ts              Every shader
 src/components/
   Header.tsx            Wears the ground of whatever is under it ([data-bar])
-  Hero.tsx              The flat waterline, for reduced motion and no WebGL
   Posters.tsx           The wall of posters at /work
   Work.tsx              The six working panels, the Arrow icon
   Edge.tsx              The outline each panel slides in with: torn paper, a goblin, drops, ticks, suns
-  Tide.tsx              The wave between pages
+  Blocks.tsx            The switch between pages, block by block from the click
+  Skyline.tsx           The edge of town over the contacts
   Gallery.tsx, Disc.tsx BandPen's screenshots, BirKun's drawings
   Goblin.tsx            One goblin in a box: walking, talking, being thrown
   Dial.tsx              The Daily Hours dial
-  Sections.tsx          About, Stack (strata), Shore, Contact and footer
+  Sections.tsx          About, Stack (strata), Contact and footer
   Lab.tsx               The crackme debugger
   BrandIcon.tsx         Inline Telegram, GitHub, LinkedIn marks
 src/pages/               One file per project page, `parts.tsx` for what they share, `pages.css`. A separate chunk.
 src/lib/
-  router.ts             Two kinds of address, scroll positions, and `go()` / `follow()` through the tide
-  water.ts              A row of springs, returned as a clip-path polygon
+  router.ts             Two kinds of address, scroll positions, and `go()` / `follow()` through the blocks
   goblin.ts             Port of PetView.cs from desktop-goblin. Same numbers; change it there first.
   discs.ts              Copy of art.ts from birkun-MobileVersion
   visit.ts              Seconds spent on each [data-visit], in memory only
@@ -120,8 +121,8 @@ public/sw.js            Service worker. Read the fetch-handler comment before to
 
 ## Design rules
 
-- **Colour:** paper `#f1f3f8`, ink `#10121c`, water `#2236f0`, floor `#070b3a`. Water blue means the machine: what is
-  under the surface, the instruction pointer, a patched byte, focus, "Access granted". Each project panel sets its
+- **Colour:** paper `#f1f3f8`, ink `#10121c`, blue `#2236f0`, floor `#070b3a`. Blue means the machine: the instruction
+  pointer, a patched byte, focus, "Access granted". Each project panel sets its
   own `--bg` and `--fg`, taken from that project (BandPen navy, Shtat brown, Daily Hours teal, BirKun's grounds).
 - **No gradients, shadows, glows, rounded cards or glass.** Flat colour with hard edges. (The ruled lines of BandPen's
   paper use `repeating-linear-gradient` with hard stops. That is a line, not a blend.)
@@ -130,36 +131,27 @@ public/sw.js            Service worker. Read the fetch-handler comment before to
 - **Motion answers the visitor** or shows the project working. No fade-up-on-scroll for sections.
 - **Panels** are `position: sticky` and slide over each other. `top` is set in JS so a panel taller than the window
   sticks by its bottom edge.
-- **Reduced motion:** still water, everything already marked, strata as a plain list, the goblin stands and talks.
+- **Reduced motion:** one frame of the city, everything already marked, strata as a plain list, the goblin stands and talks.
 - **Phones:** single column, nav on a second row of the bar, `touch-action: pan-y` wherever a finger can play.
 
 ---
 
-## The dive (`src/dive/`)
+## The city (`src/city/`)
 
-- **It is printed, not lit.** Every surface has three flat tones with a hard edge between them, and distance comes in
-  six steps. The water is a stack of flat colours with a wavy edge, computed per pixel in `behind()`; anything far
-  away takes the colour of the water behind it. Do not add lights, fog or tone mapping from three.js.
-- **The scroll is measured in screens** (`u`). `FIRST` is where the first monument is, `STEP` the distance between them.
-  `Dive.tsx` repeats these numbers so the page has its height before three.js arrives: change both.
-- Each monument gets `near`, −1 on arrival, 0 in front, 1 on leaving, and builds itself from that. The camera holds
-  between −0.4 and 0.4.
-- On tall screens the camera stands further back, so depths, layers and the wall of water are scaled in `resize()`.
-- If frames take longer than 26 ms the pixel ratio drops. The loop stops when the section is off screen.
-- The words are HTML over the canvas. `data-bar="clear"` makes the header transparent over the sea.
-- Add `?still` to the address to get `window.dive` and no loop: `dive.settle(u, time)` draws one exact frame. That is
-  how to take screenshots, since headless Chrome renders WebGL slowly.
-
----
-
-## The flat waterline (`Hero.tsx`, `water.ts`)
-
-- The hero is the same layout twice. The lower copy is clipped every frame by `Water.below()`, written straight to
-  `clip-path`. Nothing here renders React.
-- Under water the name is a canvas: the outline filled white with the page's own words as hex, drawn in 5px strips
-  that sway. A second canvas holds the same words decoded; the lens at the pointer shows that one.
-- The level rests at 47% of the name, leans 30% towards the pointer, and drains with the scroll.
-- The loop stops when the hero is off screen, and so do the goblin's and the shore's.
+- **There are no three.js lights.** The moon, the glow of the streets, and a pool of colour under each landmark are worked
+  out in `shade.ts`, so six thousand instanced buildings cost the same as one. `power` above 1 blooms.
+- **The scroll is measured in screens** (`u`), see `plan.ts`. Each landmark gets `near`: −1 on arrival, 0 in front, 1 on
+  leaving. The camera holds for about a quarter of a step on each side of a stop.
+- **Nothing may stand in the way.** `ceiling()` in `layout.ts` keeps buildings off the road, out of the sight lines (wide
+  and tall screens), and low under the words. Move a stop and the town rearranges itself.
+- **The wet board** is the town drawn upside down under a half-clear floor (`TownPass`).
+- **When frames take longer than 26 ms** the pixel ratio drops, then the reflections go, then the ratio drops again.
+- The words are HTML over the canvas. The `GRADE` pass dims the picture where they stand. `data-bar="clear"` makes the
+  header transparent.
+- What a landmark shows has to be true: the essay is the one from `site.ts`, the code in the drop is from
+  `extension/veil.js` in the Rosa repo, the screens in Shtat are the app's own, the discs are BirKun's.
+- Add `?still` to the address to get `window.city` and no loop: `city.settle(u, time)` draws one exact frame. That is how
+  to take screenshots, since headless Chrome renders WebGL slowly. `public/og.png` is `settle(0, 12)` at 1200×630.
 
 ---
 

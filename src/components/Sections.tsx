@@ -5,7 +5,7 @@ import { fillFrom } from '../lib/fill'
 import { LAYERS } from '../data/glyphs'
 import { useNow } from '../lib/useNow'
 import { prefersReducedMotion } from '../lib/env'
-import { Water } from '../lib/water'
+import Skyline from './Skyline'
 import { about, contact, meta, socials, stack } from '../data/site'
 
 /** Runs `paint` at most once a frame while the page scrolls or resizes. */
@@ -95,7 +95,7 @@ export function Stack() {
     }
   })
 
-  const dive = (i: number) => {
+  const descend = (i: number) => {
     const el = root.current
     if (!el) return
     const from = el.getBoundingClientRect().top + window.scrollY
@@ -110,7 +110,7 @@ export function Stack() {
           const glyph = LAYERS[layer.title]
           return (
             <li key={layer.title} data-bar={i === 0 ? '' : undefined}>
-              <button type="button" onClick={() => dive(i)} tabIndex={-1} aria-hidden="true">
+              <button type="button" onClick={() => descend(i)} tabIndex={-1} aria-hidden="true">
                 <svg viewBox={`0 0 ${glyph.w} ${glyph.h}`} preserveAspectRatio="none">
                   <path d={glyph.d} fill="currentColor" />
                 </svg>
@@ -127,97 +127,11 @@ export function Stack() {
   )
 }
 
-/** The way back up: the bottom of the page is dry land again, with the water behind it. */
-function Shore() {
-  const box = useRef<HTMLDivElement>(null)
-  const bottle = useRef<HTMLAnchorElement>(null)
-  useEffect(() => {
-    const el = box.current
-    if (!el || prefersReducedMotion()) return
-    const water = new Water(70)
-    let raf = 0
-    let last = 0
-    let seen = false
-    const frame = (now: number) => {
-      water.step(Math.min(0.05, (now - last) / 1000 || 0.016))
-      last = now
-      const { offsetWidth: w, offsetHeight: h } = el
-      // The land is what gets clipped, so the line is water seen from below.
-      el.style.clipPath = water.below(h * 0.45, w, h, 9)
-      const i = Math.round((w < 760 ? 0.72 : 0.8) * (water.n - 1))
-      const lean = water.at(i + 2, 9) - water.at(i - 2, 9)
-      bottle.current?.style.setProperty('--dy', `${water.at(i, 9).toFixed(1)}px`)
-      bottle.current?.style.setProperty('--lean', `${(lean * 0.8 - 14).toFixed(1)}deg`)
-      raf = seen ? requestAnimationFrame(frame) : 0
-    }
-    const watch = new IntersectionObserver(([entry]) => {
-      seen = entry.isIntersecting
-      if (seen && !raf) raf = requestAnimationFrame(frame)
-    })
-    watch.observe(el)
-    const move = (event: PointerEvent) => {
-      if (!seen) return
-      const rect = el.getBoundingClientRect()
-      const off = Math.abs(event.clientY - rect.top - rect.height * 0.45)
-      if (off < 140) water.push(event.clientX / rect.width, event.movementY * 0.12, 3)
-    }
-    window.addEventListener('pointermove', move, { passive: true })
-    return () => {
-      cancelAnimationFrame(raf)
-      watch.disconnect()
-      window.removeEventListener('pointermove', move)
-    }
-  }, [])
-  return (
-    <div className="shore">
-      <div ref={box} aria-hidden="true" />
-      <a
-        ref={bottle}
-        className="bottle"
-        href={socials[0].href}
-        target="_blank"
-        rel="noreferrer"
-        aria-label={contact.bottle}
-      >
-        <svg viewBox="0 0 220 84" aria-hidden="true">
-          <path
-            d="M150 22H188V62H150C140 62 136 76 122 76H26A22 22 0 0 1 4 54V30A22 22 0 0 1 26 8H122C136 8 140 22 150 22Z"
-            fill="#9fafff"
-          />
-          <path
-            className="letter"
-            d="M30 24H112V60H30Z"
-            fill="#fff"
-            stroke="#10121c"
-            strokeWidth="2.500"
-          />
-          <path
-            className="letter"
-            d="M30 24 71 46 112 24"
-            fill="none"
-            stroke="#10121c"
-            strokeWidth="2.500"
-            strokeLinejoin="round"
-          />
-          <path d="M184 26H212V58H184Z" fill="#c98a4b" stroke="#10121c" strokeWidth="2.500" />
-          <path
-            d="M150 22H188V62H150C140 62 136 76 122 76H26A22 22 0 0 1 4 54V30A22 22 0 0 1 26 8H122C136 8 140 22 150 22ZM22 20H104"
-            fill="none"
-            stroke="#10121c"
-            strokeWidth="2.500"
-            strokeLinecap="round"
-          />
-        </svg>
-      </a>
-    </div>
-  )
-}
-
 export function Contact({ cracked }: { cracked: boolean }) {
   const { time, sky } = useNow()
   return (
     <>
-      <Shore />
+      <Skyline />
       <section id="contact" className="contact" data-bar data-visit="Contact">
         <h2 className="contact-title display">{cracked ? contact.crackedTitle : contact.title}</h2>
         <p className="contact-note">{cracked ? contact.crackedNote : contact.note}</p>

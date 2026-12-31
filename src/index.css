@@ -1,10 +1,10 @@
 /*
  * The whole stylesheet, hand-written.
  *
- * The page goes down. Paper at the top, then each project on its own flat ground, then the
- * stack in seven hard steps of blue to the bottom, and paper again. Water blue means the
- * machine: what is under the surface, the instruction pointer, a patched byte, focus.
- * No gradients, no shadows, no glow.
+ * A city at night first, drawn by src/city. After it the page is flat: each project on its own
+ * ground, the stack in seven hard steps of blue to the bottom, and paper again. Blue means the
+ * machine: the instruction pointer, a patched byte, focus.
+ * No gradients, no shadows, no glow in here. Light belongs to the city.
  */
 
 @font-face {
@@ -201,12 +201,13 @@ a:hover > .arrow {
   transform: translateY(2px);
 }
 
-.tide {
+.blocks {
   display: none;
   position: fixed;
   inset: 0;
   z-index: 50;
-  will-change: clip-path;
+  width: 100%;
+  height: 100%;
 }
 
 h1:focus {
@@ -262,138 +263,54 @@ h1:focus {
   transform-origin: left;
 }
 
-/* ---------- Hero ---------- */
+/* ---------- The city ---------- */
 
-.hero {
+.city {
   position: relative;
-  height: 100vh;
-  height: 100svh;
-  min-height: 560px;
-  background: var(--paper);
-  overflow: hidden;
-  touch-action: pan-y;
-  user-select: none;
-  -webkit-user-select: none;
+  background: #04060d;
 }
 
-.hero-side {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(20px, 4vh, 44px);
-  padding: calc(var(--bar) + clamp(18px, 4vh, 44px)) var(--pad) clamp(18px, 3vh, 32px);
-}
-
-.hero-under {
-  background: var(--blue);
-  color: #fff;
-  clip-path: inset(100% 0 0);
-}
-
-.hero-under > * {
-  position: relative;
-}
-
-.hero-under .hero-field,
-.hero-under .hero-letters {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-
-.hero-above,
-.hero-below {
-  max-width: 17em;
-  font-size: clamp(24px, 2.7vw, 42px);
-  font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
-.hero-name {
-  flex: 1;
-  min-height: 0;
-}
-
-.hero-name svg {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-.hero-foot {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr 0.8fr;
-  gap: var(--gap);
-  align-items: end;
-  font-size: 16px;
-  line-height: 1.4;
-}
-
-.hero-hint {
-  text-align: right;
-}
-
-.boat {
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: clamp(64px, 8vw, 128px);
-  will-change: transform;
-}
-
-.boat svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-
-/* Bytes run behind these words, so the words get a clear patch of water. */
-.hero-under .hero-above,
-.hero-under .hero-below,
-.hero-under .hero-foot > p {
-  background: var(--blue);
-  box-decoration-break: clone;
-}
-
-/* ---------- The dive ---------- */
-
-.dive {
-  position: relative;
-  background: #0b0f16;
-}
-
-.dive-view {
+.city-view {
   position: sticky;
   top: 0;
   height: 100vh;
   height: 100svh;
   overflow: hidden;
-  background: #f1f3f8;
+  background: #04060d;
+  color: #fff;
+  --ink-now: #fff;
   touch-action: pan-y;
 }
 
-.dive-view[data-night] {
-  background: #0a0e33;
-}
-
-.dive-view canvas {
+.city-view canvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   opacity: 0;
+  transition: opacity 0.8s linear;
 }
 
-.dive-view canvas[data-ready] {
+.city-view canvas[data-ready] {
   opacity: 1;
 }
 
-.dive-intro {
+/* One screen and no flight: no WebGL, or a visitor who asked for less motion. */
+.city[data-still] .city-view {
+  position: relative;
+}
+
+.city-name {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  color: #ffd9a0;
+  font-size: 23vw;
+  line-height: 0.8;
+}
+
+.city-intro {
   position: absolute;
   inset: 0;
   display: flex;
@@ -408,13 +325,13 @@ h1:focus {
     visibility 0s 0.5s;
 }
 
-.dive-intro[data-on] {
+.city-intro[data-on] {
   visibility: visible;
   clip-path: inset(0);
   transition: clip-path 0.7s var(--ease);
 }
 
-.dive-above {
+.city-above {
   max-width: 17em;
   font-size: clamp(24px, 2.7vw, 42px);
   font-weight: 600;
@@ -422,7 +339,7 @@ h1:focus {
   letter-spacing: -0.02em;
 }
 
-.dive-foot {
+.city-foot {
   display: grid;
   grid-template-columns: 1fr 1fr 1fr;
   gap: 6px var(--gap);
@@ -432,16 +349,16 @@ h1:focus {
   line-height: 1.35;
 }
 
-.dive-foot p {
+.city-foot p {
   max-width: 18em;
 }
 
-.dive-hint {
+.city-hint {
   justify-self: end;
   font-weight: 700;
 }
 
-.dive-below {
+.city-below {
   position: absolute;
   left: var(--pad);
   right: var(--pad);
@@ -458,12 +375,12 @@ h1:focus {
   pointer-events: none;
 }
 
-.dive-below[data-on] {
+.city-below[data-on] {
   clip-path: inset(-10% 0 -20% 0);
   transform: none;
 }
 
-.dive-stops li {
+.city-stops li {
   position: absolute;
   left: var(--pad);
   right: var(--pad);
@@ -476,76 +393,76 @@ h1:focus {
   transition: visibility 0s 0.45s;
 }
 
-.dive-stops li[data-at='on'] {
+.city-stops li[data-at='on'] {
   visibility: visible;
   transition: none;
 }
 
-.dive-stops h2 {
+.city-stops h2 {
   max-width: 6.2em;
-  font-size: clamp(60px, 13.6vw, 250px);
+  font-size: clamp(60px, 11.4vw, 220px);
   line-height: 0.8;
   letter-spacing: -0.03em;
 }
 
-.dive-stops h2,
-.dive-stops p {
+.city-stops h2,
+.city-stops p {
   overflow: hidden;
   padding-block: 0.06em 0.16em;
   margin-block: -0.06em -0.1em;
 }
 
-.dive-stops h2 span,
-.dive-stops p span {
+.city-stops h2 span,
+.city-stops p span {
   display: block;
   transform: translateY(110%);
   transition: transform 0.45s var(--ease);
 }
 
-.dive-stops [data-at='past'] h2 span,
-.dive-stops [data-at='past'] p span {
+.city-stops [data-at='past'] h2 span,
+.city-stops [data-at='past'] p span {
   transform: translateY(-115%);
 }
 
-.dive-stops [data-at='on'] h2 span {
+.city-stops [data-at='on'] h2 span {
   transform: none;
   transition: transform 0.75s var(--out) 0.12s;
 }
 
-.dive-stops [data-at='on'] p span {
+.city-stops [data-at='on'] p span {
   transform: none;
   transition: transform 0.7s var(--out) 0.24s;
 }
 
-.dive-stops p {
+.city-stops p {
   font-size: clamp(20px, 2.1vw, 36px);
   font-weight: 600;
   line-height: 1.1;
   letter-spacing: -0.02em;
 }
 
-.dive-stops a {
+.city-stops a {
   padding: 12px 20px;
-  background: var(--fg);
-  color: var(--bg);
-  border: 1.5px solid var(--fg);
+  background: var(--lamp);
+  color: #04060d;
+  border: 1.5px solid var(--lamp);
   font-weight: 600;
   opacity: 0;
   transition: opacity 0.2s linear;
 }
 
-.dive-stops [data-at='on'] a {
+.city-stops [data-at='on'] a {
   opacity: 1;
   pointer-events: auto;
   transition: opacity 0.3s linear 0.45s;
 }
 
-.dive-stops a:hover {
+.city-stops a:hover {
   background: transparent;
-  color: var(--fg);
+  color: var(--lamp);
 }
 
-.dive-rail {
+.city-rail {
   position: absolute;
   right: calc(var(--pad) - 10px);
   top: 50%;
@@ -554,11 +471,11 @@ h1:focus {
   transition: transform 0.5s var(--ease);
 }
 
-.dive-rail[data-on] {
+.city-rail[data-on] {
   transform: translateY(-50%);
 }
 
-.dive-rail button {
+.city-rail button {
   position: relative;
   display: flex;
   align-items: center;
@@ -573,32 +490,34 @@ h1:focus {
   cursor: pointer;
 }
 
-.dive-rail i {
+.city-rail i {
   width: 16px;
   height: 3px;
   background: currentColor;
   transition: width 0.3s var(--out);
 }
 
-.dive-rail [aria-current] i {
+.city-rail [aria-current] i {
   width: 40px;
 }
 
-.dive-rail span {
+.city-rail span {
+  padding: 1px 7px;
+  background: #04060d;
   opacity: 0;
   transition: opacity 0.15s linear;
 }
 
-.dive-rail:hover span,
-.dive-rail :focus-visible span,
-.dive-rail [aria-current] span {
+.city-rail:hover span,
+.city-rail :focus-visible span,
+.city-rail [aria-current] span {
   opacity: 1;
 }
 
-.dive-dark {
+.city-dark {
   position: absolute;
   inset: 0;
-  background: #0b0f16;
+  background: #04060d;
   pointer-events: none;
 }
 
@@ -2237,46 +2156,39 @@ h1:focus {
 
 /* ---------- Contact ---------- */
 
-.shore {
+.skyline {
   position: relative;
-  height: clamp(110px, 14vw, 200px);
+  height: clamp(170px, 23vw, 340px);
   background: var(--floor);
   transition: background 0.8s linear;
+  overflow: hidden;
   margin-bottom: -1px;
 }
 
-[data-cracked] .shore {
+[data-cracked] .skyline {
   background: var(--blue);
 }
 
-.shore .bottle {
-  --dy: 0px;
-  --lean: -14deg;
-  position: absolute;
-  left: 80%;
-  top: 45%;
-  width: clamp(120px, 15vw, 230px);
-  transform: translate(-50%, calc(-62% + var(--dy))) rotate(var(--lean));
-}
-
-.bottle svg {
+.skyline canvas {
   display: block;
   width: 100%;
-  overflow: visible;
-}
-
-.bottle .letter {
-  transition: transform 0.4s var(--out);
-}
-
-.bottle:hover .letter {
-  transform: translateX(26px);
-}
-
-.shore > div {
   height: 100%;
-  background: var(--paper);
-  clip-path: inset(45% 0 0);
+}
+
+.skyline a {
+  position: absolute;
+  background: #ffb52e;
+}
+
+/* A finger needs more to press than one window. */
+.skyline a::after {
+  content: '';
+  position: absolute;
+  inset: -20px;
+}
+
+.skyline a:hover {
+  background: var(--blue);
 }
 
 .contact {
@@ -2390,66 +2302,44 @@ h1:focus {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .shore .bottle {
-    left: 72%;
-  }
-
-  .dive-foot {
+  .city-foot {
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
 
-  .dive-foot p {
+  .city-foot p {
     max-width: none;
   }
 
-  .dive-hint {
+  .city-hint {
     justify-self: start;
     margin-top: 8px;
   }
 
-  .dive-below {
+  .city-below {
     font-size: 15.5vw;
   }
 
-  .dive-stops h2 {
+  .city-stops h2 {
     font-size: min(21vw, calc(152vw / var(--long)));
   }
 
-  .dive-rail {
+  .city-rail {
     top: 42%;
     right: 4px;
   }
 
-  .dive-rail span {
+  .city-rail span {
     display: none;
   }
 
-  .dive-rail button {
+  .city-rail button {
     width: 44px;
     height: 30px;
   }
 
-  .dive-rail [aria-current] i {
+  .city-rail [aria-current] i {
     width: 28px;
-  }
-
-  .hero-name {
-    flex: 0 1 62vw;
-    margin-block: auto;
-  }
-
-  .hero-foot {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 4px;
-  }
-
-  .hero-below {
-    margin-bottom: 14px;
-  }
-
-  .hero-hint {
-    text-align: left;
   }
 
   .wall,

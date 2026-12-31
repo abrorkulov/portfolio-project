@@ -7,11 +7,11 @@ import { prefersReducedMotion } from './env'
  * was scrolled to, so Back returns to the same place.
  */
 type State = { y?: number }
-type Tide = (colour: string, swap: () => Promise<void>) => void
+type Curtain = (colour: string, swap: () => Promise<void>, from?: [number, number]) => void
 
 let path = window.location.pathname
 const listeners = new Set<() => void>()
-let tide: Tide | null = null
+let curtain: Curtain | null = null
 let preload: (path: string) => Promise<unknown> = () => Promise.resolve()
 
 history.scrollRestoration = 'manual'
@@ -55,15 +55,15 @@ export const usePath = () =>
     () => path,
   )
 
-export const setTide = (fn: Tide | null) => {
-  tide = fn
+export const setCurtain = (fn: Curtain | null) => {
+  curtain = fn
 }
 export const setPreload = (fn: typeof preload) => {
   preload = fn
 }
 
-/** Goes to an address of this site. The wave comes up in the colour of the place it leads to. */
-export function go(to: string, colour = '#f1f3f8') {
+/** Goes to an address of this site. The screen switches to the colour of the place it leads to. */
+export function go(to: string, colour = '#f1f3f8', from?: [number, number]) {
   const url = new URL(to, window.location.href)
   const swap = async () => {
     window.clearTimeout(saving)
@@ -75,7 +75,7 @@ export function go(to: string, colour = '#f1f3f8') {
     else instant(0)
     document.querySelector<HTMLElement>('h1')?.focus({ preventScroll: true })
   }
-  if (tide && !prefersReducedMotion()) tide(colour, swap)
+  if (curtain && !prefersReducedMotion()) curtain(colour, swap, from)
   else void swap()
 }
 
@@ -83,5 +83,9 @@ export function go(to: string, colour = '#f1f3f8') {
 export const follow = (colour?: string) => (event: MouseEvent<HTMLAnchorElement>) => {
   if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button) return
   event.preventDefault()
-  go(event.currentTarget.getAttribute('href') ?? '/', colour)
+  // A click from the keyboard has no place on the screen, so it starts from the middle.
+  const from: [number, number] | undefined = event.detail
+    ? [event.clientX, event.clientY]
+    : undefined
+  go(event.currentTarget.getAttribute('href') ?? '/', colour, from)
 }

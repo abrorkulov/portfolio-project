@@ -21,15 +21,12 @@ export const nav = [
 ]
 
 export const hero = {
-  /** Set above the waterline and below it, where the words say they are. */
-  above: 'Websites, apps and desktop programs on the surface.',
-  below: 'C++ and reverse engineering underneath.',
+  above: 'I build websites, apps and desktop programs.',
+  below: 'Then I go down to the circuits.',
   who: 'Full-stack engineer, 16. Tashkent, Uzbekistan.',
   now: 'Building BandPen, an IELTS school with an AI tutor.',
-  hintPointer: 'Move the pointer through the water.',
-  hintTouch: 'Touch the water.',
-  dive: 'Scroll to dive.',
-  railLabel: 'Projects by depth',
+  hint: 'Scroll to fly in.',
+  railLabel: 'Projects along the road',
 }
 
 export const about = {
@@ -329,9 +326,9 @@ export type Social = {
 }
 
 export const contact = {
-  bottle: 'A letter in a bottle: write to me in Telegram',
+  window: 'The one lit window: write to me in Telegram',
   title: 'Write to me',
-  note: 'Back at the surface. Telegram is the fastest way to reach me.',
+  note: 'My light is still on. Telegram is the fastest way to reach me.',
   /** Swapped in if the visitor beat the crackme in the lab. */
   crackedTitle: 'You got in.',
   crackedNote: 'You beat the crackme. Message me and tell me how you did it.',

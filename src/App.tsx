@@ -4,11 +4,11 @@ import type { Look, Order } from './components/Goblin'
 import Header from './components/Header'
 import Posters from './components/Posters'
 import Lab from './components/Lab'
-import Tide from './components/Tide'
+import Blocks from './components/Blocks'
 import Work from './components/Work'
 import { About, Contact, Stack } from './components/Sections'
 import { projectOf } from './data/projects'
-import Dive from './dive/Dive'
+import City from './city/City'
 import { goblin, meta, work } from './data/site'
 import { seasonHat } from './lib/goblin'
 import { setPreload, usePath } from './lib/router'
@@ -16,7 +16,7 @@ import { trackVisit, visit } from './lib/visit'
 
 const load = () => import('./pages')
 const ProjectPage = lazy(load)
-// The water stays up until the page under it is ready.
+// The screen stays covered until the page under it is ready.
 setPreload((path) => (projectOf(path) ? load() : Promise.resolve()))
 
 type HomeProps = {
@@ -45,7 +45,7 @@ function Home(pet: HomeProps) {
 
   return (
     <main data-cracked={cracked ? '' : undefined}>
-      <Dive />
+      <City />
       <Work {...pet} />
       <About />
       <Stack />
@@ -117,7 +117,7 @@ export default function App() {
           </button>
         </div>
       ) : null}
-      <Tide />
+      <Blocks />
     </>
   )
 }

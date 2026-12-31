@@ -23,8 +23,8 @@
   ],
   "start_url": "/",
   "scope": "/",
-  "background_color": "#f1f3f8",
-  "theme_color": "#f1f3f8",
+  "background_color": "#04060d",
+  "theme_color": "#04060d",
   "display": "standalone",
-  "description": "Websites, apps and desktop programs on the surface. C++ and reverse engineering underneath."
+  "description": "Websites, apps, desktop programs, and C++ with reverse engineering underneath."
 }
