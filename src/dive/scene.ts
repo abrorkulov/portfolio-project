@@ -501,9 +501,13 @@ export class Dive {
       if (seen) m.move({ time, dt, near: at, px: this.pointer.x, py: this.pointer.y })
     })
 
-    // Cables stay behind the monument. They leave the picture at its edges, never in front.
+    // Cables stay behind the monument, and thin out to nothing on the side where the words are.
+    const wordy = smooth(clamp((s + 0.75) / 0.4))
+    const from = this.portrait ? 0.2 : -0.3
     this.cables.forEach(({ mesh, a }) => {
-      mesh.visible = Math.cos(a - turn) < 0.5
+      const wide = mix(1, smooth(clamp((Math.sin(a - turn) - from) / 0.25)), wordy)
+      mesh.visible = Math.cos(a - turn) < 0.5 && wide > 0.01
+      mesh.scale.set(wide, 1, wide)
     })
 
     this.swim(dt, turn)
