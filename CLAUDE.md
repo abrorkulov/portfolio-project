@@ -23,12 +23,12 @@ six projects that work, who he is, the stack as seven strata, the crackme, and a
 | `#top` | The city (`src/city/`). Reduced motion gets one still frame of it; no WebGL 2 gets the name in type. |
 | `/work` | Eight posters, one flat drawing per project. Each opens `/work/<id>`. |
 | `#try` | "Now touch them": the six working panels below |
-| `#bandpen` | An essay marked in red pen, one mistake at a time |
 | `#goblin` | Desktop Goblin, alive. Poke, throw, change hat, or let him out onto the whole page |
 | `#shtat` | The 3D hall, and four desks to walk up to (the app's own renders) |
 | `#rosa` | The editor, and an `.env` whose values hide until the cursor is on the line |
 | `#hours` | The Daily Hours dial, counting this visit by section |
 | `#birkun` | Professions as discs that roll in and out |
+| `#bandpen` | An essay marked in red pen, one mistake at a time |
 | `#about` | Who he is, the facts table, how he works with Claude |
 | `#stack` | Seven strata, pinned while you scroll through them |
 | `#lab` | The x86 crackme, running in an emulator |
@@ -37,6 +37,9 @@ six projects that work, who he is, the stack as seven strata, the crackme, and a
 **Project pages** (`/work/bandpen`, `goblin`, `shtat`, `rosa`, `hours`, `birkun`, `hamshira`, `spectator`): a cover that
 is a picture of the project, two or three scenes, what it is built with, and the next project. No two covers share
 a composition. The order lives in `src/data/projects.ts`.
+
+**BandPen is finished.** He stopped working on it (31 December 2026), so nothing may say it is in progress. His own
+programs for Windows come first, in the copy, in the city and in the panels.
 
 **Which projects belong here:** the owner asked for full-stack products and real programs only. AgroVest, Maktab AI,
 JobFinder and the other frontend sites were taken off on purpose. Do not bring them back.

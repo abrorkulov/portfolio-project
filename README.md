@@ -2,7 +2,7 @@
 
 Portfolio of Jahongir Abrorkulov, full-stack engineer from Tashkent.
 
-Websites, apps and desktop programs, with C++ and reverse engineering underneath. The page opens over a city at night
+Desktop programs, apps and websites, with C++ and reverse engineering underneath. The page opens over a city at night
 that is built like a circuit board. The power comes back on, the lights spell the name, and scrolling flies the camera
 down the road past eight landmarks, one per project, into the processor. After it come six projects that work right on the page, the stack as seven strata, and an x86 crackme running on an emulator in the
 browser. Every project also has a page of its own.

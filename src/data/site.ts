@@ -21,10 +21,10 @@ export const nav = [
 ]
 
 export const hero = {
-  above: 'I build websites, apps and desktop programs.',
+  above: 'I build desktop programs, apps and websites.',
   below: 'Then I go down to the circuits.',
   who: 'Full-stack engineer, 16. Tashkent, Uzbekistan.',
-  now: 'Building BandPen, an IELTS school with an AI tutor.',
+  now: 'My programs for Windows: a rude goblin, a code editor, a time tracker, a prank box.',
   hint: 'Scroll to fly in.',
   railLabel: 'Projects along the road',
 }
@@ -40,7 +40,7 @@ export const about = {
     { key: 'Languages', value: 'Uzbek, Russian, English (IELTS 6.0)' },
     { key: 'Studying', value: "AI Engineering, Najot Ta'lim" },
     { key: 'Started', value: 'Frontend, MARS IT School' },
-    { key: 'Building now', value: 'BandPen' },
+    { key: 'Windows programs', value: 'Desktop Goblin, Rosa, Daily Hours, Spectator' },
   ],
   workTitle: 'How I work',
   work: 'Claude is the one AI I build with. I bring the idea and make the calls, and it helps turn them into working software, fast.',
@@ -71,7 +71,7 @@ export const bandpen = {
   title: 'BandPen',
   kind: 'IELTS school with an AI tutor',
   summary:
-    'Write an essay and get it back in red pen: every mistake corrected over the word and explained in Russian, Uzbek or English. All four IELTS skills, lessons, drills, teacher groups and a Telegram bot. The AI marks against the official criteria, and the server computes the band. This is where my time goes now.',
+    'Write an essay and get it back in red pen: every mistake corrected over the word and explained in Russian, Uzbek or English. All four IELTS skills, lessons, drills, teacher groups and a Telegram bot. The AI marks against the official criteria, and the server computes the band.',
   stack: 'React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, PostgreSQL, Gemini API, Playwright',
   repo: `${GH}/PrepareforIelts.uz`,
   sheet: {

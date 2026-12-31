@@ -6,10 +6,10 @@ export const LENGTH = FIRST + STEP * (COUNT - 1) + 1.4
 
 /** The light each landmark stands in, in the order of PROJECTS. */
 export const LAMPS = [
-  '#ff5a52',
   '#a9f06a',
-  '#ffab4a',
   '#46dcc0',
+  '#ffab4a',
+  '#ff5a52',
   '#ffb65c',
   '#ffd08a',
   '#3fe0d8',

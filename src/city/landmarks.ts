@@ -1092,10 +1092,10 @@ export function core(): Landmark {
 }
 
 export const LANDMARKS = [
-  bandpenTower,
   goblinTower,
-  shtatTower,
   rosaTower,
+  shtatTower,
+  bandpenTower,
   hoursGate,
   birkunArena,
   hamshiraHospital,

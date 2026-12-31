@@ -64,10 +64,10 @@ const stop = (
 
 /** In the order of PROJECTS. The colour is the pool of light each one stands in. */
 export const STOPS: Stop[] = [
-  stop(0, 1, { look: 28, high: 14, lamp: '#ff8a6a', power: 0.4 }),
-  stop(1, -1, { look: 33, high: 22, back: 74, lamp: '#e8ecd8', power: 0.6 }),
+  stop(0, 1, { look: 33, high: 22, back: 74, lamp: '#e8ecd8', power: 0.6 }),
+  stop(1, -1, { look: 25, high: 12, power: 0.4 }),
   stop(2, 1, { look: 23, high: 25, back: 66 }),
-  stop(3, -1, { look: 25, high: 12, power: 0.4 }),
+  stop(3, -1, { look: 28, high: 14, lamp: '#ff8a6a', power: 0.4 }),
   stop(4, 0, { look: 29, high: 13, back: 92, plot: 0, reach: 2400 }),
   stop(5, 1, { look: 8, high: 46, back: 66, away: 40, plot: 30, reach: 2200 }),
   stop(6, -1, { look: 21, high: 26, back: 74, away: 36, plot: 26, power: 0.24 }),

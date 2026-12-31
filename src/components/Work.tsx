@@ -442,12 +442,12 @@ export default function Work(pet: PetProps) {
         </div>
       </header>
       <div className="panels" ref={stack}>
-        <BandPen />
         <DesktopGoblin {...pet} />
-        <Shtat />
-        <Rosa />
         <Hours />
+        <Rosa />
+        <Shtat />
         <BirKun />
+        <BandPen />
       </div>
     </section>
   )
