@@ -57,7 +57,8 @@ export type Project = {
 
 export const work = {
   title: 'Work',
-  lead: 'Two platforms, two mobile apps, a code editor, a widget, a prank kit and a goblin. Each one below does a small part of its real job, so touch things.',
+  lead: 'Full-stack products and real programs. Take a poster to open its page, or keep going down: six of them work right here.',
+  moreLabel: 'Open the project',
   sourceLabel: 'Source on GitHub',
 }
 
@@ -261,20 +262,23 @@ export const birkun = {
   ] as const,
 }
 
-export const also = [
-  {
-    title: 'HamshiraGo',
-    does: 'Call a nurse to your home in Uzbekistan. One codebase runs the website and the mobile app, with panels for patients, nurses and admins.',
-    stack: 'Expo, React Native, Express, PostgreSQL, Docker',
-    href: `${GH}/Hamshira`,
-  },
-  {
-    title: 'Spectator',
-    does: 'Computer pranks for friends who agreed to them. Every effect is only a window, touches no files, and closes with Esc.',
-    stack: 'C#, .NET 10, WPF, Inno Setup',
-    href: `${GH}/Troll-program`,
-  },
-]
+export const hamshira = {
+  title: 'HamshiraGo',
+  kind: 'A nurse, called to your home',
+  summary:
+    'Call a nurse to your home in Uzbekistan. One codebase runs the website and the mobile app, with panels for patients, nurses and admins, in two Uzbek scripts and in Russian.',
+  stack: 'Expo, React Native, Zustand, Express, PostgreSQL, Zod, Docker',
+  repo: `${GH}/Hamshira`,
+}
+
+export const spectator = {
+  title: 'Spectator',
+  kind: 'Computer pranks, with consent',
+  summary:
+    'Pranks for friends who agreed to them. Every effect is only a window: it touches no files, closes with Esc, and ends by saying it was a prank.',
+  stack: 'C#, .NET 10, WPF, Inno Setup',
+  repo: `${GH}/Troll-program`,
+}
 
 export const lab = {
   title: 'You are at the bottom',
@@ -319,6 +323,7 @@ export type Social = {
 }
 
 export const contact = {
+  bottle: 'A letter in a bottle: write to me in Telegram',
   title: 'Write to me',
   note: 'Back at the surface. Telegram is the fastest way to reach me.',
   /** Swapped in if the visitor beat the crackme in the lab. */

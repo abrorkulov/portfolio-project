@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNow } from '../lib/useNow'
+import { follow } from '../lib/router'
 import { meta, nav } from '../data/site'
 
 /**
  * Name, the sections, and the time where the author is. The link for the section on
  * screen is marked, the bar wears the colour of the section under it, and a hairline along the bottom edge is how far down the page you are.
  */
-export default function Header() {
+export default function Header({ home }: { home: boolean }) {
   const { time } = useNow()
   const [current, setCurrent] = useState('')
   const bar = useRef<HTMLSpanElement>(null)
@@ -56,6 +57,10 @@ export default function Header() {
   }, [])
 
   useEffect(() => {
+    if (!home) {
+      setCurrent('')
+      return
+    }
     const sections = nav
       .map(({ href }) => document.getElementById(href.slice(1)))
       .filter((el): el is HTMLElement => el !== null)
@@ -70,18 +75,19 @@ export default function Header() {
     )
     sections.forEach((el) => observer.observe(el))
     return () => observer.disconnect()
-  }, [])
+  }, [home])
 
   return (
     <header ref={root} className="bar">
-      <a className="bar-name" href="#top">
+      <a className="bar-name" href={home ? '#top' : '/'} onClick={home ? undefined : follow()}>
         {meta.name}
       </a>
       <nav className="bar-nav" aria-label="Sections">
         {nav.map((item) => (
           <a
             key={item.href}
-            href={item.href}
+            href={home ? item.href : `/${item.href}`}
+            onClick={home ? undefined : follow()}
             aria-current={current === item.href.slice(1) ? 'location' : undefined}
           >
             {item.label}

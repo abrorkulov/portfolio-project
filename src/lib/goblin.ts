@@ -3,7 +3,7 @@
  * github.com/abrorkulov/desktop-goblin from WPF to a canvas. The body is 200×220, and
  * the canvas around it has room for arms, hats and jumps.
  */
-export type Mood = 'angry' | 'smug' | 'laugh' | 'shock' | 'happy'
+export type Mood = 'angry' | 'smug' | 'laugh' | 'shock' | 'happy' | 'sleepy'
 
 export const ROOM = { w: 260, h: 300, x: 30, top: 60, bottom: 20 }
 
@@ -69,6 +69,9 @@ const HEAD =
 const TUFT = 'M86,44L80,24L95,36L101,16L108,36L123,26L115,45Z'
 const BODY = 'M72,128C64,146 62,168 64,186C84,194 116,194 136,186C138,168 136,146 128,128Z'
 const POCKET = 'M82,164L118,164L124,182C110,186 90,186 76,182Z'
+
+/** The outlines, for anything that wants him as SVG. */
+export const PARTS = { head: HEAD, earL: EAR_L, earR: EAR_R, tuft: TUFT }
 
 type Ctx = CanvasRenderingContext2D
 type Line = [color: string, width: number]
@@ -193,7 +196,10 @@ function eyes(c: Ctx, p: Pose, skin: string, ink: Line) {
       const r = p.mood === 'shock' ? 4.5 : p.mood === 'happy' ? 9.5 : 7.2
       oval(c, px, py, r, r, INK)
       oval(c, px + 2.4, py - 2.8, 2.2, 2.2, '#fff')
-      const lid = Math.max(p.mood === 'smug' ? 0.36 : p.mood === 'angry' ? 0.14 : 0, p.blink)
+      const lid = Math.max(
+        { smug: 0.36, angry: 0.14, sleepy: 0.62, laugh: 0, shock: 0, happy: 0 }[p.mood],
+        p.blink,
+      )
       if (lid > 0) {
         const edge = y - ry - 2 + (ry * 2 + 4) * lid
         c.fillStyle = skin
@@ -209,6 +215,7 @@ function eyes(c: Ctx, p: Pose, skin: string, ink: Line) {
       laugh: [60, 54],
       shock: [47, 48],
       happy: [57, 57],
+      sleepy: [62, 62],
     }
     const [inner, outer] = brows[p.mood]
     stick(c, x - side * 15, inner, x + side * 17, outer, [INK, 8])
@@ -252,6 +259,8 @@ function mouth(c: Ctx, p: Pose, ink: Line, thin: Line) {
   if (p.mood === 'smug') {
     drawn(c, 'M111,118L116,128L121,113Z', TOOTH, thin)
     drawn(c, 'M78,117Q104,126 128,108', undefined, ink)
+  } else if (p.mood === 'sleepy') {
+    drawn(c, 'M90,118Q100,122 110,118', undefined, ink)
   } else if (p.mood === 'happy') {
     drawn(c, 'M84,117L88,127L93,120Z', TOOTH, thin)
     drawn(c, 'M107,120L112,127L116,117Z', TOOTH, thin)

@@ -1,24 +1,33 @@
-import { useEffect, useLayoutEffect, useState } from 'react'
+import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
 import Goblin from './components/Goblin'
 import type { Look, Order } from './components/Goblin'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import Lab from './components/Lab'
+import Tide from './components/Tide'
 import Work from './components/Work'
 import { About, Contact, Stack } from './components/Sections'
+import { projectOf } from './data/projects'
+import { goblin, meta } from './data/site'
 import { seasonHat } from './lib/goblin'
+import { setPreload, usePath } from './lib/router'
 import { trackVisit, visit } from './lib/visit'
-import { goblin } from './data/site'
 
-/**
- * One page, and it goes down: the products on the surface, who made them, the stack layer by
- * layer, a working crackme at the bottom, and then back up to say hello.
- */
-export default function App() {
+const load = () => import('./pages')
+const ProjectPage = lazy(load)
+// The water stays up until the page under it is ready.
+setPreload((path) => (projectOf(path) ? load() : Promise.resolve()))
+
+type HomeProps = {
+  look: Look
+  setLook: (look: Look) => void
+  loose: boolean
+  setLoose: (loose: boolean) => void
+}
+
+/** The page that goes down: products, person, stack, crackme, and back up to say hello. */
+function Home(pet: HomeProps) {
   const [cracked, setCracked] = useState(false)
-  const [loose, setLoose] = useState(false)
-  const [look, setLook] = useState<Look>(() => ({ skin: 0, hat: seasonHat() }))
-  const [remark, setRemark] = useState<Order | null>(null)
 
   // The browser looks for the anchor while #root is still empty, finds nothing and
   // stays at the top, so a shared link to #contact has to be honoured here.
@@ -33,7 +42,30 @@ export default function App() {
     void document.fonts.ready.then(jump)
   }, [])
 
+  return (
+    <main data-cracked={cracked ? '' : undefined}>
+      <Hero />
+      <Work {...pet} />
+      <About />
+      <Stack />
+      <Lab onCracked={() => setCracked(true)} />
+      <Contact cracked={cracked} />
+    </main>
+  )
+}
+
+export default function App() {
+  const project = projectOf(usePath())
+  const [loose, setLoose] = useState(false)
+  const [look, setLook] = useState<Look>(() => ({ skin: 0, hat: seasonHat() }))
+  const [remark, setRemark] = useState<Order | null>(null)
+
   useEffect(trackVisit, [])
+  useEffect(() => {
+    document.title = project
+      ? `${project.title}: ${project.kind} — ${meta.name}`
+      : `${meta.name} — ${meta.role}`
+  }, [project])
 
   // Once he is out, he has something to say about each place, once.
   useEffect(() => {
@@ -56,15 +88,16 @@ export default function App() {
       <a className="skip" href="#work">
         Skip to work
       </a>
-      <Header />
-      <main data-cracked={cracked ? '' : undefined}>
-        <Hero />
-        <Work look={look} setLook={setLook} loose={loose} setLoose={setLoose} />
-        <About />
-        <Stack />
-        <Lab onCracked={() => setCracked(true)} />
-        <Contact cracked={cracked} />
-      </main>
+      <Header home={!project} />
+      {project ? (
+        <main key={project.id}>
+          <Suspense fallback={<div className="waiting" style={{ background: project.bg }} />}>
+            <ProjectPage project={project} />
+          </Suspense>
+        </main>
+      ) : (
+        <Home look={look} setLook={setLook} loose={loose} setLoose={setLoose} />
+      )}
       {loose ? (
         <div className="loose">
           <Goblin look={look} size={window.innerWidth < 760 ? 92 : 130} order={remark} entering />
@@ -73,6 +106,7 @@ export default function App() {
           </button>
         </div>
       ) : null}
+      <Tide />
     </>
   )
 }

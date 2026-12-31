@@ -50,6 +50,7 @@ export default function Hero() {
   const under = useRef<HTMLDivElement>(null)
   const field = useRef<HTMLCanvasElement>(null)
   const letters = useRef<HTMLCanvasElement>(null)
+  const boat = useRef<HTMLDivElement>(null)
   const [tall, setTall] = useState(false)
   const [touch, setTouch] = useState(false)
   const glyph = tall ? NAME_TALL : NAME_WIDE
@@ -153,8 +154,22 @@ export default function Hero() {
       return rest + lean + (H + 40 - rest) * away * away
     }
 
+    /** The paper boat sits on the water, leans with it, and drifts the length of the screen. */
+    const sail = () => {
+      const el = boat.current
+      if (!el) return
+      const half = el.offsetWidth / 2
+      const x = still ? W * 0.9 : -half + ((time * 14 + W * 0.7) % (W + half * 2))
+      const i = Math.max(1, Math.min(water.n - 2, Math.round((x / W) * (water.n - 1))))
+      const swell = still ? 0 : W < 760 ? 3 : 5
+      const slope = (water.at(i + 1, swell) - water.at(i - 1, swell)) / ((2 * W) / (water.n - 1))
+      const y = level + water.at(i, swell)
+      el.style.transform = `translate3d(${x - half}px, ${y - el.offsetHeight * 0.82}px, 0) rotate(${Math.atan(slope) * 0.9}rad)`
+    }
+
     const draw = () => {
       wet.style.clipPath = water.below(level, W, H, still ? 0 : W < 760 ? 3 : 5)
+      sail()
       c.setTransform(1, 0, 0, 1, 0, 0)
       c.clearRect(0, 0, canvas.width, canvas.height)
       if (still) {
@@ -299,6 +314,22 @@ export default function Hero() {
             </svg>
           }
         />
+      </div>
+      {/* Between the two halves, so the water covers its keel. */}
+      <div ref={boat} className="boat" aria-hidden="true">
+        <svg viewBox="0 0 120 84">
+          <path d="M60 4 92 52H28Z" fill="#fff" />
+          <path d="M60 4V52H28Z" fill="#cdd2e0" />
+          <path d="M2 46 28 52H92L118 46 94 80H26Z" fill="#fff" />
+          <path d="M2 46 60 62 26 80Z" fill="#cdd2e0" />
+          <path
+            d="M60 4 92 52M60 4 28 52M60 4V52M2 46 28 52H92L118 46 94 80H26ZM2 46 60 62 118 46"
+            fill="none"
+            stroke="#10121c"
+            strokeWidth="2.500"
+            strokeLinejoin="round"
+          />
+        </svg>
       </div>
       <div ref={under} className="hero-side hero-under" aria-hidden="true">
         <canvas ref={field} className="hero-field" />

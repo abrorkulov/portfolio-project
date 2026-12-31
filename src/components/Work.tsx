@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
-import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
 import Dial from './Dial'
+import { Disc } from './Disc'
+import Edge from './Edge'
 import Goblin from './Goblin'
 import type { Look, Order } from './Goblin'
+import Posters from './Posters'
 import { SKINS, nextHat } from '../lib/goblin'
-import { GROUND, layersOf } from '../lib/discs'
-import type { DiscKind } from '../lib/discs'
+import { GROUND } from '../lib/discs'
 import { prefersReducedMotion } from '../lib/env'
-import { fillFrom } from '../lib/fill'
-import { also, bandpen, birkun, goblin, hours, rosa, shtat, work } from '../data/site'
-import type { Photo, Project } from '../data/site'
+import { follow } from '../lib/router'
+import { PROJECTS } from '../data/projects'
+import { bandpen, birkun, goblin, hours, rosa, shtat, work } from '../data/site'
+import type { Project } from '../data/site'
 
 const SWIPE_PX = 40
-const WIPE_MS = 520
 
 export function Arrow() {
   return (
@@ -43,134 +45,28 @@ function useSeen<T extends HTMLElement>(threshold = 0.45) {
   return [ref, seen] as const
 }
 
-/**
- * Screenshots, one at a time. The next one wipes in over the last from the side it
- * came from, so it is clear which way you went. The previous image stays underneath
- * until the wipe is done.
- */
-function Gallery({ title, photos }: { title: string; photos: Photo[] }) {
-  const [shown, setShown] = useState(0)
-  const [under, setUnder] = useState<number | null>(null)
-  const [dir, setDir] = useState<'next' | 'prev'>('next')
-  const timer = useRef(0)
-  const swipe = useRef<number | null>(null)
-  const count = photos.length
-
-  const go = (to: number, direction: 'next' | 'prev') => {
-    const target = (to + count) % count
-    if (target === shown) return
-    window.clearTimeout(timer.current)
-    if (!prefersReducedMotion()) {
-      setUnder(shown)
-      timer.current = window.setTimeout(() => setUnder(null), WIPE_MS)
-    }
-    setDir(direction)
-    setShown(target)
-  }
-
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === 'ArrowRight') go(shown + 1, 'next')
-    if (event.key === 'ArrowLeft') go(shown - 1, 'prev')
-  }
-
-  const onPointerUp = (event: PointerEvent) => {
-    const from = swipe.current
-    swipe.current = null
-    if (from === null) return
-    const moved = event.clientX - from
-    if (moved <= -SWIPE_PX) go(shown + 1, 'next')
-    else if (moved >= SWIPE_PX) go(shown - 1, 'prev')
-  }
-
-  return (
-    <figure className="gallery" aria-roledescription="carousel" aria-label={`${title} screenshots`}>
-      <div
-        className="gallery-frame"
-        tabIndex={0}
-        onKeyDown={onKey}
-        onPointerDown={(event) => {
-          swipe.current = event.clientX
-        }}
-        onPointerUp={onPointerUp}
-        onPointerCancel={() => {
-          swipe.current = null
-        }}
-      >
-        {under !== null ? (
-          <img
-            className="gallery-under"
-            src={photos[under].src}
-            alt=""
-            width={1280}
-            height={800}
-            draggable={false}
-          />
-        ) : null}
-        <img
-          key={shown}
-          className="gallery-top"
-          data-dir={under !== null ? dir : undefined}
-          src={photos[shown].src}
-          alt={photos[shown].alt}
-          width={1280}
-          height={800}
-          decoding="async"
-          draggable={false}
-        />
-      </div>
-      <figcaption className="gallery-bar">
-        <span className="gallery-caption" aria-live="polite">
-          {photos[shown].caption}
-        </span>
-        <span className="gallery-count">
-          {shown + 1} of {count}
-        </span>
-        <span className="gallery-buttons">
-          <button
-            type="button"
-            onClick={() => go(shown - 1, 'prev')}
-            aria-label="Previous screenshot"
-          >
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-            </svg>
-          </button>
-          <button type="button" onClick={() => go(shown + 1, 'next')} aria-label="Next screenshot">
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" strokeWidth="1.4" />
-            </svg>
-          </button>
-        </span>
-      </figcaption>
-      <div className="gallery-thumbs">
-        {photos.map((photo, i) => (
-          <button
-            key={photo.src}
-            type="button"
-            aria-label={photo.caption}
-            aria-pressed={i === shown}
-            onClick={() => go(i, i > shown ? 'next' : 'prev')}
-          >
-            <img src={photo.src} alt="" width={1280} height={800} loading="lazy" decoding="async" />
-          </button>
-        ))}
-      </div>
-    </figure>
-  )
-}
-
 /** Everything a panel says about a project, in the same order each time. */
-function Facts({ project, children }: { project: Project; children?: ReactNode }) {
+function Facts({ id, project, children }: { id: string; project: Project; children?: ReactNode }) {
   return (
     <div className="facts">
       <p className="facts-kind">{project.kind}</p>
       <p>{project.summary}</p>
       <p className="facts-stack">{project.stack}</p>
       {children}
-      <a className="source" href={project.repo} target="_blank" rel="noreferrer">
-        {work.sourceLabel}
-        <Arrow />
-      </a>
+      <p className="facts-links">
+        <a
+          className="more"
+          href={`/work/${id}`}
+          onClick={follow(PROJECTS.find((p) => p.id === id)?.bg)}
+        >
+          {work.moreLabel}
+          <span className="sr-only">: {project.title}</span>
+        </a>
+        <a className="source" href={project.repo} target="_blank" rel="noreferrer">
+          {work.sourceLabel}
+          <Arrow />
+        </a>
+      </p>
     </div>
   )
 }
@@ -191,6 +87,7 @@ function Panel({
 }) {
   return (
     <article id={id} className={`panel panel-${id}`} data-bar data-visit={name} style={style}>
+      <Edge id={id} />
       <h3 className="panel-title">{project.title}</h3>
       {children}
     </article>
@@ -251,8 +148,7 @@ function BandPen() {
           </button>
         </div>
       </div>
-      <Facts project={bandpen} />
-      <Gallery title={bandpen.title} photos={bandpen.gallery} />
+      <Facts id="bandpen" project={bandpen} />
     </Panel>
   )
 }
@@ -305,7 +201,7 @@ function DesktopGoblin({ look, setLook, loose, setLoose }: PetProps) {
         )}
         <div className="taskbar" aria-hidden="true" />
       </div>
-      <Facts project={goblin}>
+      <Facts id="goblin" project={goblin}>
         <p className="buttons">
           <button type="button" className="button is-main" onClick={() => setLoose(!loose)}>
             {loose ? goblin.back : goblin.out}
@@ -385,7 +281,7 @@ function Shtat() {
           <p aria-live="polite">{role ? role.does : shtat.ask}</p>
         </div>
       </div>
-      <Facts project={shtat} />
+      <Facts id="shtat" project={shtat} />
     </Panel>
   )
 }
@@ -425,7 +321,7 @@ function Rosa() {
           <p className="env-note">{rosa.env.note}</p>
         </div>
       </div>
-      <Facts project={rosa} />
+      <Facts id="rosa" project={rosa} />
     </Panel>
   )
 }
@@ -434,45 +330,8 @@ function Hours() {
   return (
     <Panel id="hours" name="Daily Hours" project={hours}>
       <Dial />
-      <Facts project={hours} />
+      <Facts id="hours" project={hours} />
     </Panel>
-  )
-}
-
-function Disc({ kind }: { kind: DiscKind }) {
-  return (
-    <svg viewBox="0 0 200 200" aria-hidden="true">
-      <clipPath id={`disc-${kind}`}>
-        <circle cx="100" cy="100" r="100" />
-      </clipPath>
-      <g clipPath={`url(#disc-${kind})`}>
-        {layersOf(kind).map((layer, i) => (
-          <g
-            key={i}
-            className={layer.m ? `move-${layer.m}` : undefined}
-            style={
-              {
-                transformOrigin: `${layer.at[0]}px ${layer.at[1]}px`,
-                '--g': layer.g,
-              } as CSSProperties
-            }
-          >
-            {layer.shapes.map((s, j) => (
-              <path
-                key={j}
-                d={s.d}
-                fill={s.fill ?? 'none'}
-                stroke={s.stroke}
-                strokeWidth={s.w}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                opacity={s.o}
-              />
-            ))}
-          </g>
-        ))}
-      </g>
-    </svg>
   )
 }
 
@@ -545,7 +404,7 @@ function BirKun() {
           </button>
         </p>
       </div>
-      <Facts project={birkun} />
+      <Facts id="birkun" project={birkun} />
     </Panel>
   )
 }
@@ -574,10 +433,7 @@ export default function Work(pet: PetProps) {
 
   return (
     <section id="work" className="work">
-      <header className="work-head" data-bar data-visit="Start">
-        <h2 className="display">{work.title}</h2>
-        <p>{work.lead}</p>
-      </header>
+      <Posters />
       <div className="panels" ref={stack}>
         <BandPen />
         <DesktopGoblin {...pet} />
@@ -586,26 +442,6 @@ export default function Work(pet: PetProps) {
         <Hours />
         <BirKun />
       </div>
-      <ul className="rows also" data-bar data-visit="Work">
-        {also.map((item) => (
-          <li key={item.title}>
-            <a
-              href={item.href}
-              target="_blank"
-              rel="noreferrer"
-              onPointerEnter={fillFrom}
-              onPointerLeave={fillFrom}
-            >
-              <b>{item.title}</b>
-              <span>
-                {item.does}
-                <small>{item.stack}</small>
-              </span>
-              <Arrow />
-            </a>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }

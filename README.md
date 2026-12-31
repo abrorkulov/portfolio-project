@@ -3,8 +3,8 @@
 Portfolio of Jahongir Abrorkulov, full-stack engineer from Tashkent.
 
 Websites, apps and desktop programs on the surface, C++ and reverse engineering underneath. The page goes down: a
-waterline through the first screen, six projects that each do a small part of their real job, the stack as seven
-strata, and a working x86 crackme at the bottom, running on an emulator in the browser.
+waterline through the first screen, a wall of posters, six projects that each do a small part of their real job, the stack as seven
+strata, and a working x86 crackme at the bottom, running on an emulator in the browser. Every project also has a page of its own.
 
 ## Stack
 

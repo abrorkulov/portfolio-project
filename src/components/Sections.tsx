@@ -130,6 +130,7 @@ export function Stack() {
 /** The way back up: the bottom of the page is dry land again, with the water behind it. */
 function Shore() {
   const box = useRef<HTMLDivElement>(null)
+  const bottle = useRef<HTMLAnchorElement>(null)
   useEffect(() => {
     const el = box.current
     if (!el || prefersReducedMotion()) return
@@ -143,6 +144,10 @@ function Shore() {
       const { offsetWidth: w, offsetHeight: h } = el
       // The land is what gets clipped, so the line is water seen from below.
       el.style.clipPath = water.below(h * 0.45, w, h, 9)
+      const i = Math.round((w < 760 ? 0.72 : 0.8) * (water.n - 1))
+      const lean = water.at(i + 2, 9) - water.at(i - 2, 9)
+      bottle.current?.style.setProperty('--dy', `${water.at(i, 9).toFixed(1)}px`)
+      bottle.current?.style.setProperty('--lean', `${(lean * 0.8 - 14).toFixed(1)}deg`)
       raf = seen ? requestAnimationFrame(frame) : 0
     }
     const watch = new IntersectionObserver(([entry]) => {
@@ -164,8 +169,46 @@ function Shore() {
     }
   }, [])
   return (
-    <div className="shore" aria-hidden="true">
-      <div ref={box} />
+    <div className="shore">
+      <div ref={box} aria-hidden="true" />
+      <a
+        ref={bottle}
+        className="bottle"
+        href={socials[0].href}
+        target="_blank"
+        rel="noreferrer"
+        aria-label={contact.bottle}
+      >
+        <svg viewBox="0 0 220 84" aria-hidden="true">
+          <path
+            d="M150 22H188V62H150C140 62 136 76 122 76H26A22 22 0 0 1 4 54V30A22 22 0 0 1 26 8H122C136 8 140 22 150 22Z"
+            fill="#9fafff"
+          />
+          <path
+            className="letter"
+            d="M30 24H112V60H30Z"
+            fill="#fff"
+            stroke="#10121c"
+            strokeWidth="2.500"
+          />
+          <path
+            className="letter"
+            d="M30 24 71 46 112 24"
+            fill="none"
+            stroke="#10121c"
+            strokeWidth="2.500"
+            strokeLinejoin="round"
+          />
+          <path d="M184 26H212V58H184Z" fill="#c98a4b" stroke="#10121c" strokeWidth="2.500" />
+          <path
+            d="M150 22H188V62H150C140 62 136 76 122 76H26A22 22 0 0 1 4 54V30A22 22 0 0 1 26 8H122C136 8 140 22 150 22ZM22 20H104"
+            fill="none"
+            stroke="#10121c"
+            strokeWidth="2.500"
+            strokeLinecap="round"
+          />
+        </svg>
+      </a>
     </div>
   )
 }
