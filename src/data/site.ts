@@ -2,7 +2,7 @@
  * Every string on the site lives here so the components stay presentational.
  *
  * Nothing here is invented: every claim about what Jahongir built can be checked
- * against a public repository (BandPen is the one exception: its repo is private).
+ * against a public repository.
  */
 
 const GH = 'https://github.com/abrorkulov'
@@ -15,23 +15,26 @@ export const meta = {
 export const nav = [
   { href: '#work', label: 'Work' },
   { href: '#about', label: 'About' },
-  { href: '#lab', label: 'Lab' },
   { href: '#stack', label: 'Stack' },
+  { href: '#lab', label: 'Lab' },
   { href: '#contact', label: 'Contact' },
 ]
 
 export const hero = {
-  /** The line the x-ray lens reads. Surface first, then what is underneath. */
-  statement: 'Web and mobile products on the surface. C++ and reverse engineering underneath.',
+  /** Set above the waterline and below it, where the words say they are. */
+  above: 'Websites, apps and desktop programs on the surface.',
+  below: 'C++ and reverse engineering underneath.',
   who: 'Full-stack engineer, 16. Tashkent, Uzbekistan.',
   now: 'Building BandPen, an IELTS school with an AI tutor.',
-  hintPointer: 'Move the pointer across this screen to look underneath.',
-  hintTouch: 'Drag sideways across this screen to look underneath.',
+  hintPointer: 'Move the pointer through the water.',
+  hintTouch: 'Touch the water.',
 }
 
 export const about = {
   title: 'About',
-  lead: 'Most full-stack stops at the database. I kept digging.',
+  // The word joiner keeps “full-stack” on one line.
+  lead: 'Most full-\u2060stack stops at the database.',
+  dig: ['I', 'kept', 'digging.'],
   body: 'I ship products people can open and use, then I go underneath to see how a machine actually runs them: through memory, into the instructions, one byte at a time.',
   spec: [
     { key: 'Based in', value: 'Tashkent, Uzbekistan' },
@@ -44,158 +47,237 @@ export const about = {
   work: 'Claude is the one AI I build with. I bring the idea and make the calls, and it helps turn them into working software, fast.',
 }
 
-export type Photo = { src: string; alt: string; caption: string }
-
 export type Project = {
-  id: string
   title: string
   kind: string
-  status: string
   summary: string
-  stack: string[]
-  /** Left out when the source is private. */
-  repo?: string
-  live?: string
-  image?: string
-  imageAlt?: string
-  gallery?: Photo[]
-  /** A project with no public build gets how it works instead of a screenshot. */
-  roles?: { name: string; does: string }[]
+  stack: string
+  repo: string
 }
 
 export const work = {
-  title: 'Selected work',
-  lead: 'Products I have built. BandPen is where my time goes now.',
-  sourceLabel: 'Source',
-  liveLabel: 'Open live',
-  rolesTitle: 'How it works',
-  projects: [
+  title: 'Work',
+  lead: 'Two platforms, two mobile apps, a code editor, a widget, a prank kit and a goblin. Each one below does a small part of its real job, so touch things.',
+  sourceLabel: 'Source on GitHub',
+}
+
+export type Photo = { src: string; alt: string; caption: string }
+
+export const bandpen = {
+  title: 'BandPen',
+  kind: 'IELTS school with an AI tutor',
+  summary:
+    'Write an essay and get it back in red pen: every mistake corrected over the word and explained in Russian, Uzbek or English. All four IELTS skills, lessons, drills, teacher groups and a Telegram bot. The AI marks against the official criteria, and the server computes the band. This is where my time goes now.',
+  stack: 'React, TypeScript, Tailwind CSS, FastAPI, SQLAlchemy, PostgreSQL, Gemini API, Playwright',
+  repo: `${GH}/PrepareforIelts.uz`,
+  sheet: {
+    title: 'An example essay, Task 2',
+    ask: 'Press a red mark to see why.',
+    again: 'Mark it again',
+    /** Plain strings are the essay; objects are the words the pen stops at. */
+    text: [
+      'Nowadays many ',
+      {
+        was: 'peoples',
+        now: 'people',
+        why: '“People” is already plural. “Peoples” means several nations.',
+      },
+      ' prefer to study online because it is ',
+      {
+        was: 'more cheap',
+        now: 'cheaper',
+        why: 'A short adjective takes -er: cheap, cheaper.',
+      },
+      ' and saves ',
+      { was: 'the time', now: 'time', why: 'Time in general, so no article.' },
+      '. In my opinion, this trend has more advantages than disadvantages. First of all, students can learn at home and they ',
+      {
+        was: 'depends of',
+        now: 'depend on',
+        why: 'They depend, without -s. And it is always “depend on”.',
+      },
+      ' their own schedule.',
+    ] as (string | { was: string; now: string; why: string })[],
+  },
+  gallery: [
     {
-      id: 'bandpen',
-      title: 'BandPen',
-      kind: 'IELTS school with an AI tutor',
-      status: 'My full focus, in active development',
-      summary:
-        'Write an essay and get it back in red pen: every mistake corrected over the word and explained in Russian, Uzbek or English. All four IELTS skills, lessons, drills, teacher groups and a Telegram bot. The AI marks against the official descriptors, and the server computes the band.',
-      stack: [
-        'React',
-        'TypeScript',
-        'Tailwind CSS',
-        'FastAPI',
-        'SQLAlchemy',
-        'PostgreSQL',
-        'Gemini API',
-        'Playwright',
-      ],
-      gallery: [
-        {
-          src: '/work/bandpen-review.webp',
-          alt: 'An essay marked in red pen beside its band report, labelled as an example',
-          caption: 'The essay comes back in red pen',
-        },
-        {
-          src: '/work/bandpen-dashboard.webp',
-          alt: 'A demo student dashboard with skills, next step, streak and study calendar',
-          caption: 'Dashboard, on a demo account',
-        },
-        {
-          src: '/work/bandpen-path.webp',
-          alt: 'A learning route of connected steps from the first test onward',
-          caption: 'The route from first test to exam day',
-        },
-        {
-          src: '/work/bandpen-achievements.webp',
-          alt: 'Levels and awards earned through study',
-          caption: 'Levels and awards, on a demo account',
-        },
-        {
-          src: '/work/bandpen-hero.webp',
-          alt: 'The BandPen landing page, with paper sheets on a navy desk',
-          caption: 'The landing page',
-        },
-      ],
+      src: '/work/bandpen-review.webp',
+      alt: 'An essay marked in red pen beside its band report, labelled as an example',
+      caption: 'The essay comes back in red pen',
     },
     {
-      id: 'hamshira',
-      title: 'HamshiraGo',
-      kind: 'Home nursing service',
-      status: 'In active development',
-      summary:
-        'Call a nurse to your home in Uzbekistan. One codebase runs the website and the mobile app, with panels for patients, nurses and admins, in Uzbek (Latin and Cyrillic) and Russian.',
-      stack: ['Expo', 'React Native', 'Express', 'PostgreSQL', 'Docker', 'Zod', 'JWT'],
-      repo: `${GH}/Hamshira`,
-      roles: [
-        { name: 'Patient', does: 'Picks a service, books a slot, follows the order' },
-        { name: 'Nurse', does: 'Applies, gets verified, claims orders from the queue' },
-        { name: 'Admin', does: 'Checks documents, approves nurses, runs the catalog' },
-      ],
+      src: '/work/bandpen-dashboard.webp',
+      alt: 'A demo student dashboard with skills, next step, streak and study calendar',
+      caption: 'Dashboard, on a demo account',
     },
     {
-      id: 'agrovest',
-      title: 'AgroVest',
-      kind: 'B2B contract farming',
-      status: 'Live, frontend',
-      summary:
-        'Buy the harvest before it is grown. A marketplace connecting Uzbek farms with restaurants, retail and wholesale buyers: ready batches today, fixed-price contracts for tomorrow.',
-      stack: ['React', 'TypeScript', 'Tailwind CSS', 'Framer Motion'],
-      repo: `${GH}/FarmPlatform`,
-      live: 'https://farm-platform-plc6.vercel.app',
-      image: '/work/agrovest.webp',
-      imageAlt: 'The AgroVest marketplace, listing tomato, potato and watermelon batches',
+      src: '/work/bandpen-path.webp',
+      alt: 'A learning route of connected steps from the first test onward',
+      caption: 'The route from first test to exam day',
     },
     {
-      id: 'maktab',
-      title: 'Maktab AI',
-      kind: 'Learning network, built at a hackathon',
-      status: 'Live',
-      summary:
-        'Classmates learning together: a homework scanner, one-minute cheat sheets, exam cards and class-versus-class battles. Built for a school hackathon, in three languages.',
-      stack: ['React', 'TypeScript', 'Ant Design', 'GSAP', 'Express', 'Prisma'],
-      repo: `${GH}/hackaton-Platform-For-School`,
-      live: 'https://hackaton23082027.vercel.app',
-      image: '/work/maktab.webp',
-      imageAlt: 'The Maktab AI homework scanner screen',
+      src: '/work/bandpen-achievements.webp',
+      alt: 'Levels and awards earned through study',
+      caption: 'Levels and awards, on a demo account',
     },
-  ] as Project[],
-  also: {
-    title: 'Also built',
-    items: [
-      {
-        title: 'JobFinder',
-        does: 'A job board that shows the salary, the team and the actual work up front',
-        stack: 'React, Zustand, i18next, Express, Prisma, Zod',
-        href: `${GH}/Job-Finder`,
-      },
-      {
-        title: 'Biznes Baza',
-        does: 'CRM for a business database and the team working it',
-        stack: 'React 19, Express, Prisma, PostgreSQL',
-        href: `${GH}/dashboard`,
-      },
-      {
-        title: 'Bozor',
-        does: 'Classifieds marketplace in three languages, with compile-time checked translations',
-        stack: 'React, TypeScript, React Router',
-        href: `${GH}/Sell-Your-Things`,
-      },
-      {
-        title: 'Quizvibe',
-        does: 'Create, play and share interactive quizzes',
-        stack: 'React, Framer Motion',
-        href: `${GH}/hackaton`,
-      },
-      {
-        title: 'pybot',
-        does: 'Telegram bot that downloads videos on request',
-        stack: 'Python, yt-dlp',
-        href: `${GH}/pybot`,
-      },
+    {
+      src: '/work/bandpen-hero.webp',
+      alt: 'The BandPen landing page, with paper sheets on a navy desk',
+      caption: 'The landing page',
+    },
+  ] as Photo[],
+}
+
+export const goblin = {
+  title: 'Desktop Goblin',
+  kind: 'A rude pet for Windows',
+  summary:
+    'He climbs out of the corner of the screen, reads what you have open, jokes about it, makes memes and plays music. The AI runs on your own computer through Ollama. This is not a video: I ported his drawing code from C# to your browser. Poke him, or grab him and throw him.',
+  stack: 'C#, .NET 10, WPF, Ollama, Win32',
+  repo: `${GH}/desktop-goblin`,
+  hat: 'Change hat',
+  skin: 'Change skin',
+  out: 'Let him out',
+  back: 'Call him back',
+  away: 'He is somewhere on the page.',
+  /** The first three files are ones his own rules in Wit.cs look for. */
+  files: [
+    { name: 'New folder (7)', says: 'New folder (7). The other six could not cope, apparently.' },
+    { name: 'final_last.docx', says: 'final_last.docx. Bet you it is not the last.' },
+    { name: 'TODO.txt', says: '“Later” means never. We both know it.' },
+  ],
+  idle: [
+    'Three errors. That is not bugs any more, that is style.',
+    'I am rude for free. The polite ones charge.',
+    'You are reading a portfolio. On purpose.',
+    'He drew me in C#. With curves. By hand.',
+    'Nice pointer. Shame if someone kicked it.',
+  ],
+  poked: ['Hey!', 'Hands off!', 'I am writing that down.', 'Do that again. I dare you.'],
+  thrown: [
+    'That is going in the report.',
+    'I have landed on better sites.',
+    'Again! No. Wait. Again!',
+  ],
+  held: 'Put me down!',
+  /** What he says on each part of the page once he is let out. */
+  spots: {
+    BandPen: 'Red pen. Finally somebody honest.',
+    Shtat: 'They sit there all day and not one of them has a hat.',
+    Rosa: 'I can see your .env. Kidding. Or not.',
+    'Daily Hours': 'It is counting you. I like it.',
+    BirKun: 'One day at an ordinary job? I would last an hour.',
+    About: 'Sixteen. I am older than him in goblin years.',
+    Stack: 'Going down. It gets cold there.',
+    Lab: 'Look at the 75. That is all I am saying.',
+    Contact: 'Write to him. Tell him I need a raise.',
+  } as Record<string, string>,
+}
+
+export const shtat = {
+  title: 'Shtat',
+  kind: 'An office staffed by AI',
+  summary:
+    'A company hires AI employees, gives them tasks and approves the steps that matter. Each one sits at a desk in a 3D hall with the plan and the current step on the screen behind it, and the light is on where work is going on. Clients, deals, documents and Telegram live in the same place, and every company is walled off inside the database.',
+  stack:
+    'Next.js, React Three Fiber, PostgreSQL with row-level security, Drizzle, Claude API, Vitest',
+  repo: `${GH}/Ai-office`,
+  hall: 'The hall',
+  ask: 'Walk up to somebody’s desk.',
+  roles: [
+    {
+      id: 'lead',
+      title: 'Manager',
+      does: 'Splits a big task between whoever is free, then puts the result together.',
+    },
+    {
+      id: 'sales',
+      title: 'Sales manager',
+      does: 'Looks at the clients and deals, and names the next step and its date for each one.',
+    },
+    {
+      id: 'research',
+      title: 'Market analyst',
+      does: 'Reads web pages and company documents, and turns what it finds into tasks.',
+    },
+    {
+      id: 'support',
+      title: 'Support specialist',
+      does: 'Finds the answer in the documents and drafts the reply. A person presses send.',
+    },
+  ],
+}
+
+export const rosa = {
+  title: 'Rosa',
+  kind: 'A code editor for Windows',
+  summary:
+    'Built on VSCodium, with its own layout and Claude in a chat next to the code. It runs a project with one button, installs Node, Python or Rust without a browser, and shares one terminal session with Windows Terminal and VS Code. After Claude edits files, you can compare, undo everything, or bring it back.',
+  stack: 'JavaScript, VSCodium, Claude Code, winget, PowerShell',
+  repo: `${GH}/rosa`,
+  shot: '/work/rosa.webp',
+  shotAlt:
+    'Rosa with a TypeScript file open and the Claude chat on the right, showing an example conversation',
+  env: {
+    file: '.env',
+    note: 'Rosa hides the values in .env files until your cursor is on the line. Try it.',
+    lines: [
+      ['DATABASE_URL', 'postgres://nice:try@localhost'],
+      ['JWT_SECRET', 'you-really-looked'],
+      ['BOT_TOKEN', 'not-a-real-one-either'],
     ],
   },
 }
 
+export const hours = {
+  title: 'Daily Hours',
+  kind: 'A desktop widget for Windows',
+  summary:
+    'Shows how many hours of the day went to each program, and the weather beside it. The real one watches windows and keeps the numbers on your computer. This one is the same dial, and it is counting your visit to this page. Close the tab and it forgets.',
+  stack: 'C#, .NET 10, WPF, Win32 hooks, Open-Meteo',
+  repo: `${GH}/daily-hours-widget`,
+  centre: 'this visit',
+}
+
+export const birkun = {
+  title: 'BirKun',
+  kind: 'One day, another life',
+  summary:
+    'A mobile app for a club in Tashkent. Work a real day in an ordinary profession and get paid for it, or write a sealed letter to a master of a rare craft and spend a day beside them. Every profession in the app is one round object. These are its own drawings.',
+  stack: 'Expo, React Native, Reanimated, Hono, Drizzle, Neon Postgres, Jest',
+  repo: `${GH}/birkun-MobileVersion`,
+  next: 'Next day',
+  prev: 'Previous day',
+  letter: 'Write a letter and wait to be chosen',
+  job: 'Work the shift and get paid',
+  days: [
+    { disc: 'horizon', name: 'Captain', job: false },
+    { disc: 'bread', name: 'Baker', job: true },
+    { disc: 'wheel', name: 'Potter', job: false },
+    { disc: 'cup', name: 'Barista', job: true },
+    { disc: 'orchestra', name: 'Conductor', job: false },
+    { disc: 'turbine', name: 'Ground crew', job: true },
+    { disc: 'notes', name: 'Perfumer', job: false },
+  ] as const,
+}
+
+export const also = [
+  {
+    title: 'HamshiraGo',
+    does: 'Call a nurse to your home in Uzbekistan. One codebase runs the website and the mobile app, with panels for patients, nurses and admins.',
+    stack: 'Expo, React Native, Express, PostgreSQL, Docker',
+    href: `${GH}/Hamshira`,
+  },
+  {
+    title: 'Spectator',
+    does: 'Computer pranks for friends who agreed to them. Every effect is only a window, touches no files, and closes with Esc.',
+    stack: 'C#, .NET 10, WPF, Inno Setup',
+    href: `${GH}/Troll-program`,
+  },
+]
+
 export const lab = {
-  title: 'Lab',
+  title: 'You are at the bottom',
   lead: 'This function refuses everyone.',
   intro:
     'It is real x86 machine code, running on a small emulator in your browser. Make it return 1: find the key, or change one byte.',
@@ -215,13 +297,15 @@ export const lab = {
 
 export const stack = {
   title: 'Stack',
-  lead: 'Everything I work with, from the screen down to the instruction.',
   layers: [
-    { title: 'Interface', tools: 'React, TypeScript, React Native, Expo, Tailwind, WebGL' },
-    { title: 'Services', tools: 'Node.js, Express, FastAPI, Zod, JWT, Python, LLM APIs' },
-    { title: 'Data', tools: 'PostgreSQL, Prisma, SQLAlchemy, SQL' },
-    { title: 'Infrastructure', tools: 'Docker, Vercel, Railway, Render, Git' },
-    { title: 'Native', tools: 'C++, C, C#, .NET, Win32, ImGui' },
+    {
+      title: 'Interface',
+      tools: 'React, TypeScript, Next.js, React Native, Expo, Three.js, Tailwind',
+    },
+    { title: 'Services', tools: 'Node.js, Express, Hono, FastAPI, Python, Zod, JWT, LLM APIs' },
+    { title: 'Data', tools: 'PostgreSQL, Drizzle, Prisma, SQLAlchemy, row-level security' },
+    { title: 'Infrastructure', tools: 'Docker, Vercel, Railway, Neon, GitHub Actions' },
+    { title: 'Native', tools: 'C++, C, C#, .NET, WPF, Win32, ImGui' },
     { title: 'Memory', tools: 'Process memory, offsets, pointer chains, struct layout' },
     { title: 'Machine', tools: 'x86, opcodes, reverse engineering, patching' },
   ],
@@ -236,7 +320,7 @@ export type Social = {
 
 export const contact = {
   title: 'Write to me',
-  note: 'Telegram is the fastest way to reach me.',
+  note: 'Back at the surface. Telegram is the fastest way to reach me.',
   /** Swapped in if the visitor beat the crackme in the lab. */
   crackedTitle: 'You got in.',
   crackedNote: 'You beat the crackme. Message me and tell me how you did it.',

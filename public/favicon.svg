@@ -1,6 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
-  <!-- A planet at the terminator: the one picture the whole site is made of. -->
-  <rect width="64" height="64" fill="#05060a"/>
-  <path d="M38 11a21.5 21.5 0 0 1 0 42 26 26 0 0 0 0-42z" fill="#ebe8e1"/>
-  <circle cx="32" cy="32" r="21.5" fill="none" stroke="#ebe8e1" stroke-opacity="0.16"/>
+  <!-- The first screen in one letter: ink above the waterline, white below it. -->
+  <defs>
+    <path id="j" transform="translate(13.00 10.72) scale(0.03128)" d="M607 1361Q912 1361 1063 1262Q1215 1164 1215 972V0H796V909Q796 995 756 1037Q716 1079 606 1079Q495 1079 457 1033Q419 988 419 900V747H0V952Q0 1161 153 1261Q306 1361 607 1361Z"/>
+    <clipPath id="w"><path d="M0 35Q16 31 32 35T64 35V64H0Z"/></clipPath>
+  </defs>
+  <rect width="64" height="64" fill="#f1f3f8"/>
+  <use href="#j" fill="#10121c"/>
+  <g clip-path="url(#w)"><rect width="64" height="64" fill="#2236f0"/><use href="#j" fill="#fff"/></g>
 </svg>

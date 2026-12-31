@@ -164,9 +164,9 @@ export default function Lab({ onCracked }: Props) {
   const granted = method !== null
 
   return (
-    <section id="lab" className="section">
-      <header className="section-head">
-        <h2>{lab.title}</h2>
+    <section id="lab" className="lab" data-bar data-visit="Lab">
+      <header className="lab-head">
+        <h2 className="display">{lab.title}</h2>
         <p>
           <b>{lab.lead}</b> {lab.intro}
         </p>
@@ -240,15 +240,15 @@ export default function Lab({ onCracked }: Props) {
                 <dl>
                   <div>
                     <dt>EAX</dt>
-                    <dd>{hex(cpu.eax)}</dd>
+                    <dd key={cpu.eax}>{hex(cpu.eax)}</dd>
                   </div>
                   <div>
                     <dt>EIP</dt>
-                    <dd>{hex(cpu.eip)}</dd>
+                    <dd key={cpu.eip}>{hex(cpu.eip)}</dd>
                   </div>
                   <div>
                     <dt>ZF</dt>
-                    <dd>{cpu.zf ? '1' : '0'}</dd>
+                    <dd key={String(cpu.zf)}>{cpu.zf ? '1' : '0'}</dd>
                   </div>
                   <div>
                     <dt>[EBP+8]</dt>

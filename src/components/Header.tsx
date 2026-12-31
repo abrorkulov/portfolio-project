@@ -4,22 +4,38 @@ import { meta, nav } from '../data/site'
 
 /**
  * Name, the sections, and the time where the author is. The link for the section on
- * screen is marked, and a hairline along the bottom edge is how far down the page you are.
+ * screen is marked, the bar wears the colour of the section under it, and a hairline along the bottom edge is how far down the page you are.
  */
 export default function Header() {
   const { time } = useNow()
   const [current, setCurrent] = useState('')
-  const [scrolled, setScrolled] = useState(false)
   const bar = useRef<HTMLSpanElement>(null)
+  const root = useRef<HTMLElement>(null)
 
   useEffect(() => {
     let raf = 0
+    // The bar takes the ground of whatever is under it. Panels slide over one another, so
+    // the last one that covers the line is the one on top.
+    const wear = () => {
+      const el = root.current
+      if (!el) return
+      const line = el.offsetHeight / 2
+      let under: Element | null = null
+      document.querySelectorAll('[data-bar]').forEach((candidate) => {
+        const { top, bottom } = candidate.getBoundingClientRect()
+        if (top <= line && bottom > line) under = candidate
+      })
+      if (!under) return
+      const { backgroundColor, color } = getComputedStyle(under)
+      el.style.backgroundColor = backgroundColor
+      el.style.color = color
+    }
     const paint = () => {
       raf = 0
       const max = document.documentElement.scrollHeight - window.innerHeight
       const progress = max > 0 ? window.scrollY / max : 0
       bar.current?.style.setProperty('transform', `scaleX(${progress})`)
-      setScrolled(window.scrollY > 8)
+      wear()
     }
     const schedule = () => {
       if (!raf) raf = requestAnimationFrame(paint)
@@ -27,10 +43,15 @@ export default function Header() {
     paint()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
+    window.addEventListener('ground', schedule)
+    // A ground that fades is only its final colour once it has finished.
+    window.addEventListener('transitionend', schedule)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', schedule)
       window.removeEventListener('resize', schedule)
+      window.removeEventListener('ground', schedule)
+      window.removeEventListener('transitionend', schedule)
     }
   }, [])
 
@@ -52,7 +73,7 @@ export default function Header() {
   }, [])
 
   return (
-    <header className={scrolled ? 'bar is-scrolled' : 'bar'}>
+    <header ref={root} className="bar">
       <a className="bar-name" href="#top">
         {meta.name}
       </a>

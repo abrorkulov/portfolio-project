@@ -1,65 +1,27 @@
 import { useEffect, useRef } from 'react'
 import BrandIcon from './BrandIcon'
 import { Arrow } from './Work'
+import { fillFrom } from '../lib/fill'
+import { LAYERS } from '../data/glyphs'
 import { useNow } from '../lib/useNow'
+import { prefersReducedMotion } from '../lib/env'
+import { Water } from '../lib/water'
 import { about, contact, meta, socials, stack } from '../data/site'
 
-export function About() {
-  return (
-    <section id="about" className="section">
-      <header className="section-head">
-        <h2>{about.title}</h2>
-      </header>
-      <div className="about">
-        <p className="about-lead">{about.lead}</p>
-        <p className="about-body">{about.body}</p>
-        <dl className="spec">
-          {about.spec.map((row) => (
-            <div key={row.key}>
-              <dt>{row.key}</dt>
-              <dd>{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-        <div className="about-work">
-          <h3>{about.workTitle}</h3>
-          <p>{about.work}</p>
-        </div>
-      </div>
-    </section>
-  )
-}
-
-/**
- * The layers, top to bottom. They really are a sequence, by depth, so they are numbered.
- * The deeper the layer, the closer its type gets to what a machine would print. A marker
- * on the left descends with the scroll and lights the layer it has reached.
- */
-export function Stack() {
-  const list = useRef<HTMLOListElement>(null)
-
+/** Runs `paint` at most once a frame while the page scrolls or resizes. */
+function useScrollPaint(paint: () => void) {
+  const latest = useRef(paint)
+  latest.current = paint
   useEffect(() => {
-    const el = list.current
-    if (!el) return
-    const rows = [...el.querySelectorAll<HTMLLIElement>('li')]
     let raf = 0
-    const paint = () => {
+    const run = () => {
       raf = 0
-      const rect = el.getBoundingClientRect()
-      // 0 when the list's top meets the middle of the screen, 1 when its bottom does.
-      const mid = window.innerHeight * 0.55
-      const t = Math.min(1, Math.max(0, (mid - rect.top) / rect.height))
-      el.style.setProperty('--depth', String(t))
-      const reached = Math.min(rows.length - 1, Math.floor(t * rows.length))
-      rows.forEach((row, i) => {
-        if (t > 0 && i === reached) row.dataset.reached = ''
-        else delete row.dataset.reached
-      })
+      latest.current()
     }
     const schedule = () => {
-      if (!raf) raf = requestAnimationFrame(paint)
+      if (!raf) raf = requestAnimationFrame(run)
     }
-    paint()
+    run()
     window.addEventListener('scroll', schedule, { passive: true })
     window.addEventListener('resize', schedule)
     return () => {
@@ -68,55 +30,186 @@ export function Stack() {
       window.removeEventListener('resize', schedule)
     }
   }, [])
+}
+
+export function About() {
+  const lead = useRef<HTMLParagraphElement>(null)
+  // The second sentence does what it says: each word goes a step deeper as you scroll.
+  useScrollPaint(() => {
+    const el = lead.current
+    if (!el) return
+    const { top } = el.getBoundingClientRect()
+    const t = (window.innerHeight * 0.75 - top) / (window.innerHeight * 0.6)
+    el.style.setProperty('--dig', String(prefersReducedMotion() ? 1 : Math.min(1, Math.max(0, t))))
+  })
+  return (
+    <section id="about" className="about" data-bar data-visit="About">
+      <h2 className="sr-only">{about.title}</h2>
+      <p ref={lead} className="about-lead display">
+        {about.lead}{' '}
+        <span className="dig">
+          {about.dig.map((word, i) => (
+            <span key={word} style={{ '--step': i + 1 } as React.CSSProperties}>
+              {word}{' '}
+            </span>
+          ))}
+        </span>
+      </p>
+      <div className="about-text">
+        <p>{about.body}</p>
+        <h3>{about.workTitle}</h3>
+        <p>{about.work}</p>
+      </div>
+      <dl className="spec">
+        {about.spec.map((row) => (
+          <div key={row.key}>
+            <dt>{row.key}</dt>
+            <dd>{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
+/**
+ * Seven strata, from the screen down to the instruction, always filling one window between
+ * them. The layer you have reached takes the room and the weight of the page flattens the
+ * rest. The words are outlines, so they can be pressed as thin as a rule.
+ */
+export function Stack() {
+  const root = useRef<HTMLElement>(null)
+  const list = useRef<HTMLOListElement>(null)
+  const count = stack.layers.length
+
+  useScrollPaint(() => {
+    const el = root.current
+    const rows = list.current?.children
+    if (!el || !rows) return
+    const { top, height } = el.getBoundingClientRect()
+    const t = Math.min(1, Math.max(0, -top / (height - window.innerHeight))) * (count - 1)
+    for (let i = 0; i < rows.length; i++) {
+      const d = Math.max(0, 1 - Math.abs(t - i))
+      const on = d * d * (3 - 2 * d)
+      ;(rows[i] as HTMLElement).style.setProperty('--on', on.toFixed(3))
+    }
+  })
+
+  const dive = (i: number) => {
+    const el = root.current
+    if (!el) return
+    const from = el.getBoundingClientRect().top + window.scrollY
+    window.scrollTo({ top: from + ((el.offsetHeight - window.innerHeight) * i) / (count - 1) })
+  }
 
   return (
-    <section id="stack" className="section">
-      <header className="section-head">
-        <h2>{stack.title}</h2>
-        <p>{stack.lead}</p>
-      </header>
-      <ol ref={list} className="layers">
-        {stack.layers.map((layer, i) => (
-          <li key={layer.title} data-machine={i >= 4 ? '' : undefined}>
-            <span className="layer-depth">{i + 1}</span>
-            <b>{layer.title}</b>
-            <span className="layer-tools">{layer.tools}</span>
-          </li>
-        ))}
+    <section id="stack" ref={root} className="strata" data-visit="Stack">
+      <h2 className="sr-only">{stack.title}</h2>
+      <ol ref={list}>
+        {stack.layers.map((layer, i) => {
+          const glyph = LAYERS[layer.title]
+          return (
+            <li key={layer.title} data-bar={i === 0 ? '' : undefined}>
+              <button type="button" onClick={() => dive(i)} tabIndex={-1} aria-hidden="true">
+                <svg viewBox={`0 0 ${glyph.w} ${glyph.h}`} preserveAspectRatio="none">
+                  <path d={glyph.d} fill="currentColor" />
+                </svg>
+              </button>
+              <p>
+                <b className="sr-only">{layer.title}: </b>
+                {layer.tools}
+              </p>
+            </li>
+          )
+        })}
       </ol>
     </section>
+  )
+}
+
+/** The way back up: the bottom of the page is dry land again, with the water behind it. */
+function Shore() {
+  const box = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const el = box.current
+    if (!el || prefersReducedMotion()) return
+    const water = new Water(70)
+    let raf = 0
+    let last = 0
+    let seen = false
+    const frame = (now: number) => {
+      water.step(Math.min(0.05, (now - last) / 1000 || 0.016))
+      last = now
+      const { offsetWidth: w, offsetHeight: h } = el
+      // The land is what gets clipped, so the line is water seen from below.
+      el.style.clipPath = water.below(h * 0.45, w, h, 9)
+      raf = seen ? requestAnimationFrame(frame) : 0
+    }
+    const watch = new IntersectionObserver(([entry]) => {
+      seen = entry.isIntersecting
+      if (seen && !raf) raf = requestAnimationFrame(frame)
+    })
+    watch.observe(el)
+    const move = (event: PointerEvent) => {
+      if (!seen) return
+      const rect = el.getBoundingClientRect()
+      const off = Math.abs(event.clientY - rect.top - rect.height * 0.45)
+      if (off < 140) water.push(event.clientX / rect.width, event.movementY * 0.12, 3)
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => {
+      cancelAnimationFrame(raf)
+      watch.disconnect()
+      window.removeEventListener('pointermove', move)
+    }
+  }, [])
+  return (
+    <div className="shore" aria-hidden="true">
+      <div ref={box} />
+    </div>
   )
 }
 
 export function Contact({ cracked }: { cracked: boolean }) {
   const { time, sky } = useNow()
   return (
-    <section id="contact" className="section contact">
-      <h2 className="contact-title">{cracked ? contact.crackedTitle : contact.title}</h2>
-      <p className="contact-note">{cracked ? contact.crackedNote : contact.note}</p>
-      <ul className="socials">
-        {socials.map((social) => (
-          <li key={social.id}>
-            <a href={social.href} target="_blank" rel="noreferrer">
-              <BrandIcon id={social.id} className="social-icon" />
-              <b>{social.label}</b>
-              <span>{social.handle}</span>
-              <Arrow />
+    <>
+      <Shore />
+      <section id="contact" className="contact" data-bar data-visit="Contact">
+        <h2 className="contact-title display">{cracked ? contact.crackedTitle : contact.title}</h2>
+        <p className="contact-note">{cracked ? contact.crackedNote : contact.note}</p>
+        <ul className="rows socials">
+          {socials.map((social) => (
+            <li key={social.id}>
+              <a
+                href={social.href}
+                target="_blank"
+                rel="noreferrer"
+                onPointerEnter={fillFrom}
+                onPointerLeave={fillFrom}
+              >
+                <b>
+                  <BrandIcon id={social.id} className="social-icon" />
+                  {social.label}
+                </b>
+                <span>{social.handle}</span>
+                <Arrow />
+              </a>
+            </li>
+          ))}
+        </ul>
+        <footer className="foot">
+          <p>{time ? `${contact.now} ${time}${sky ? `, ${sky}` : ''}.` : ''}</p>
+          <p>
+            <a href={contact.source} target="_blank" rel="noreferrer">
+              {contact.sourceLabel}
             </a>
-          </li>
-        ))}
-      </ul>
-      <footer className="foot">
-        <p>{time ? `${contact.now} ${time}${sky ? `, ${sky}` : ''}.` : ''}</p>
-        <p>
-          <a href={contact.source} target="_blank" rel="noreferrer">
-            {contact.sourceLabel}
-          </a>
-        </p>
-        <p>
-          © {new Date().getFullYear()} {meta.name}
-        </p>
-      </footer>
-    </section>
+          </p>
+          <p>
+            © {new Date().getFullYear()} {meta.name}
+          </p>
+        </footer>
+      </section>
+    </>
   )
 }

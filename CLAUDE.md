@@ -11,27 +11,36 @@ All copy is in **English**.
 
 ## The idea
 
-**Surface and underneath.** The opening line says it: "Web and mobile products on the surface. C++ and
-reverse engineering underneath." An x-ray lens follows the pointer across the first screen, and where it
-passes the page gives way to its own bytes: the opening text as UTF-8, in a real hex dump. That lens is
-the one memorable thing. Everything around it is quiet.
+**The page goes down.** The first screen is cut by a waterline: above it "Websites, apps and desktop programs on
+the surface.", below it "C++ and reverse engineering underneath.", and the name is half ink, half its own bytes.
+Then the projects, each on its own ground, then the stack as seven strata pressed flat by the weight above, then
+the crackme at the bottom, and the water again on the way back up to the contacts.
+
+**A project is shown by doing a small part of its real job**, not by a card with a screenshot.
 
 | id | what is there |
 |---|---|
-| `#top` | The statement with the x-ray lens. Who he is, what he is building, a one-line hint. |
-| `#work` | BandPen (gallery of five screenshots), HamshiraGo (how it works, no public build), AgroVest, Maktab AI |
-| `#also` | Everything else, JobFinder first |
-| `#about` | The one sentence that says who he is, the facts table, how he works with Claude |
+| `#top` | The waterline. Pointer makes ripples, a lens under water decodes the bytes, scrolling drains it. |
+| `#bandpen` | An essay marked in red pen, one mistake at a time, plus the gallery |
+| `#goblin` | Desktop Goblin, alive. Poke, throw, change hat, or let him out onto the whole page |
+| `#shtat` | The 3D hall, and four desks to walk up to (the app's own renders) |
+| `#rosa` | The editor, and an `.env` whose values hide until the cursor is on the line |
+| `#hours` | The Daily Hours dial, counting this visit by section |
+| `#birkun` | Professions as discs that roll in and out |
+| `.also` | HamshiraGo and Spectator |
+| `#about` | Who he is, the facts table, how he works with Claude |
+| `#stack` | Seven strata, pinned while you scroll through them |
 | `#lab` | The x86 crackme, running in an emulator |
-| `#stack` | Seven layers, numbered by depth, from Interface down to Machine |
 | `#contact` | Telegram, GitHub, LinkedIn, Tashkent time and weather |
 
-History: the first version was huge type in black and orange ("just a style", 5/10). The second was a live
-WebGL flight through the Solar System with a project on each planet. The owner found it beautiful but
-childish for job applications, and asked for something minimal and animated, with **no gradients and nothing
-that looks like generic AI design**. The space engine is in git history (before the `redesign` branch) if a
-piece of it is ever wanted again. The `cs2-cheat` write-up was removed on purpose: it reads badly to a
-recruiter. Do not bring it back. The crackme stays.
+**Which projects belong here:** the owner asked for full-stack products and real programs only. AgroVest, Maktab AI,
+JobFinder and the other frontend sites were taken off on purpose. Do not bring them back.
+
+History: huge type in black and orange ("just a style", 5/10); a WebGL flight through the Solar System (beautiful,
+but childish for job applications); a minimal grey layout with an x-ray lens (too plain). This version keeps the
+last one's idea and gives it colour and motion. Standing rules from the owner: **no gradients, and nothing that looks
+like generic AI design**. The `cs2-cheat` write-up was removed on purpose: it reads badly to a recruiter. Do not
+bring it back. The crackme stays.
 
 ---
 
@@ -62,20 +71,28 @@ Vite + React 18. **No router, no CSS framework, no animation library.** The only
 index.html              Meta/SEO/JSON-LD, font preload
 api/contact.ts          Vercel edge function forwarding to a Telegram bot. Nothing posts to it.
 src/main.tsx            Entry. Registers the service worker (PROD only). The devtools greeting.
-src/App.tsx             Sections in order, deep links, the `cracked` state.
+src/App.tsx             Sections in order, deep links, `cracked`, and the goblin when he is loose
 src/index.css           The entire stylesheet. Hand-written.
 src/data/site.ts        Every string on the site.
+src/data/glyphs.ts      Words saved as outlines (Anybody), for the name and the strata
 src/components/
-  Header.tsx            Name, section links (current one underlined), Tashkent time, scroll hairline
-  Hero.tsx              The statement and the x-ray lens
-  Work.tsx              Projects, the gallery, Also built, the Arrow icon
-  Sections.tsx          About, Stack (depth marker), Contact and footer
+  Header.tsx            Wears the ground of whatever is under it ([data-bar])
+  Hero.tsx              The waterline
+  Work.tsx              The six project panels, the gallery, the rows, the Arrow icon
+  Goblin.tsx            One goblin in a box: walking, talking, being thrown
+  Dial.tsx              The Daily Hours dial
+  Sections.tsx          About, Stack (strata), Shore, Contact and footer
   Lab.tsx               The crackme debugger
   BrandIcon.tsx         Inline Telegram, GitHub, LinkedIn marks
-src/lib/                x86.ts (the emulator), useNow.ts (Tashkent time and weather), env.ts
-public/fonts/           Self-hosted woff2: Schibsted Grotesk (variable) and IBM Plex Mono
-public/work/            Project screenshots
-public/og.png           1200×630 share card: a capture of the hero with the lens open
+src/lib/
+  water.ts              A row of springs, returned as a clip-path polygon
+  goblin.ts             Port of PetView.cs from desktop-goblin. Same numbers; change it there first.
+  discs.ts              Copy of art.ts from birkun-MobileVersion
+  visit.ts              Seconds spent on each [data-visit], in memory only
+  x86.ts, useNow.ts, fill.ts, env.ts
+public/fonts/           Anybody (display), Schibsted Grotesk (text), IBM Plex Mono (machine), Caveat (red pen)
+public/work/            Screenshots and renders
+public/og.png           1200×630 share card: a capture of the hero
 public/sw.js            Service worker. Read the fetch-handler comment before touching it.
 ```
 
@@ -83,50 +100,38 @@ public/sw.js            Service worker. Read the fetch-handler comment before to
 
 ## Design rules
 
-- **Colour:** paper `#e8e9e5`, sheet `#f3f3f0` (debugger, image backgrounds), ink `#161616`, graphite
-  `#62635e`, rule `#c5c6c0`, and one accent, ultramarine `#2236f0`. **Blue only ever means the machine:**
-  the bytes under the lens, the instruction pointer, a patched byte, the reached stack layer, keyboard focus,
-  "Access granted". It is never used to decorate a headline.
-- **No gradients, shadows, glows, rounded cards or glass.** Structure comes from hairline rules and a
-  12-column grid. Full-width ink rules open each section; lighter rules separate rows.
-- **Type:** Schibsted Grotesk for everything a person would say. IBM Plex Mono only for what a machine would
-  print: the hex dump, the debugger, and the deeper three stack layers (Native, Memory, Machine), whose type
-  turns monospace on purpose. Body 17px. Display sizes are the hero statement and "Write to me" only.
-  Sentence case everywhere. No all-caps labels, no labels above headings.
-- **Numbers only for real sequences.** The stack layers are numbered because they are ordered by depth.
-  Projects are not numbered.
-- **Motion answers the visitor.** The lens follows the pointer, the gallery wipes in from the side you went,
-  the debugger steps through instructions, the stack marker descends with the scroll, "Access granted" opens.
-  The only motion nobody asked for is the lens crossing the statement once on arrival, so it can be found.
-  No fade-up-on-scroll for sections.
-- **Phones:** single column, nav moves to a second row of the bar, the lens works with a sideways drag
-  (`touch-action: pan-y` keeps vertical scrolling).
+- **Colour:** paper `#f1f3f8`, ink `#10121c`, water `#2236f0`, floor `#070b3a`. Water blue means the machine: what is
+  under the surface, the instruction pointer, a patched byte, focus, "Access granted". Each project panel sets its
+  own `--bg` and `--fg`, taken from that project (BandPen navy, Shtat brown, Daily Hours teal, BirKun's grounds).
+- **No gradients, shadows, glows, rounded cards or glass.** Flat colour with hard edges.
+- **Type:** Anybody for names and big statements, Schibsted Grotesk for everything a person would say, IBM Plex Mono
+  only for what a machine would print, Caveat only for BandPen's red pen. Sentence case. No labels above headings.
+- **Motion answers the visitor** or shows the project working. No fade-up-on-scroll for sections.
+- **Panels** are `position: sticky` and slide over each other. `top` is set in JS so a panel taller than the window
+  sticks by its bottom edge.
+- **Reduced motion:** still water, everything already marked, strata as a plain list, the goblin stands and talks.
+- **Phones:** single column, nav on a second row of the bar, `touch-action: pan-y` wherever a finger can play.
 
 ---
 
-## The x-ray lens (`Hero.tsx`)
+## The waterline (`Hero.tsx`, `water.ts`)
 
-- The bytes layer is a `<pre>` over the whole hero box with an opaque paper background, clipped by
-  `clip-path: circle(var(--r) at var(--x) var(--y))`. The ring is a separate element at the same place.
-- Position goes into `--x`/`--y` and the target radius into `--rt`, written straight onto the element:
-  moving the pointer never renders React. `data-lens` (`on`, `off`, `sweep`) decides whether `--r` takes
-  `--rt` or `0px`. `--r` is registered with `@property` so the radius can transition; JS must never write
-  `--r` inline, or CSS can no longer close the lens.
-- The dump is sized from the box: bytes per line from its width and Plex Mono's 0.6em advance, lines from
-  its height. It cycles through the opening words, with real offsets.
-- On touch, lifting the finger keeps the lens open for 1.4 s so the bytes can be read.
+- The hero is the same layout twice. The lower copy is clipped every frame by `Water.below()`, written straight to
+  `clip-path`. Nothing here renders React.
+- Under water the name is a canvas: the outline filled white with the page's own words as hex, drawn in 5px strips
+  that sway. A second canvas holds the same words decoded; the lens at the pointer shows that one.
+- The level rests at 47% of the name, leans 30% towards the pointer, and drains with the scroll.
+- The loop stops when the hero is off screen, and so do the goblin's and the shore's.
 
 ---
 
 ## Truth rules
 
 **Everything about Jahongir must be checkable against a public repo.** No metrics, client names or tools he
-has not used. Check a `*.vercel.app` URL is his before linking it: `hackaton`, `job-finder`, `farm-platform`,
-`sotuv-sayt`, `hamshirago-web` and `bozor-marketplace` on vercel.app all belong to strangers. Compare against
-the repo's stack and `<title>`. JobFinder links to source only, because its live `/jobs` calls
-`localhost:5000`. BandPen is the one exception to "checkable": its repo is private, so it has no source link
-and no live link until the owner opens it. Its screenshots come from a local demo account, never from real
-students.
+has not used. Before linking a repo, check it is public: a private one is a 404 for everybody else. Check a
+`*.vercel.app` URL is his before linking it: several with his project names belong to strangers. BandPen's
+screenshots come from a local demo account, never from real students. The goblin's lines on the site are written
+for the site in his voice; the three about files are translated from his rules in `Wit.cs`.
 
 Telegram is `@ejodocome` and links to `t.me/ejodocome` (the old site linked a different handle to it).
 
@@ -152,7 +157,7 @@ int check(int key) { return (key ^ 0x5A5A) == 0x1337 }   // key is 0x496D
 Two ways in, both real: the key, or the one-byte patch `75 → 74` (JNE → JE) at `0x40100D`. Unknown bytes fault
 as an illegal instruction; a jump outside the image is an access violation; runs stop at 256 steps, and past 24
 a run stops animating so a patched loop never holds the visitor. Winning opens "Access granted" under the
-debugger and changes the contact heading to "You got in."
+debugger, turns the floor blue, and changes the contact heading to "You got in."
 
 ---
 
@@ -175,7 +180,7 @@ the screenshot fires. Phones: `Emulation.setDeviceMetricsOverride` with `mobile:
 
 ## Next steps
 
-1. **Real screenshots for HamshiraGo.** Set `image` on the project in `site.ts`.
-2. **Connect JobFinder's production API**, then add its `live` URL.
+1. **Give HamshiraGo a panel of its own** once there are real screenshots.
+2. **Live links** for BandPen, Shtat and BirKun when they have public addresses.
 3. **Decide about `api/contact.ts`.** Nothing posts to it. Either bring a form back or delete the file and its
    two Vercel environment variables (`TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`).

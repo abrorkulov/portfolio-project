@@ -2,9 +2,9 @@
 
 Portfolio of Jahongir Abrorkulov, full-stack engineer from Tashkent.
 
-Web and mobile products on the surface, C++ and reverse engineering underneath. Move the pointer across the
-first screen and an x-ray lens shows the page's own bytes. Further down: the projects, a working x86 crackme
-running on an emulator in the browser, and the stack from the screen down to the instruction.
+Websites, apps and desktop programs on the surface, C++ and reverse engineering underneath. The page goes down: a
+waterline through the first screen, six projects that each do a small part of their real job, the stack as seven
+strata, and a working x86 crackme at the bottom, running on an emulator in the browser.
 
 ## Stack
 
@@ -21,4 +21,5 @@ npm run preview  # http://localhost:4173
 
 ## Credits
 
-Type: Schibsted Grotesk (SIL Open Font License) and IBM Plex Mono (SIL Open Font License).
+Type: Anybody, Schibsted Grotesk, IBM Plex Mono and Caveat (all SIL Open Font License). The people in the Shtat
+renders are from Microsoft Rocketbox (MIT), the furniture from Poly Haven (CC0).
