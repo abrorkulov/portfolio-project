@@ -2,13 +2,14 @@
 
 Portfolio of Jahongir Abrorkulov, full-stack engineer from Tashkent.
 
-Websites, apps and desktop programs on the surface, C++ and reverse engineering underneath. The page goes down: a
-waterline through the first screen, a wall of posters, six projects that each do a small part of their real job, the stack as seven
-strata, and a working x86 crackme at the bottom, running on an emulator in the browser. Every project also has a page of its own.
+Websites, apps and desktop programs on the surface, C++ and reverse engineering underneath. The page opens on a 3D sea
+with the name standing in it, and scrolling is a dive past eight monuments, one per project. Below them are six
+projects that work right on the page, the stack as seven strata, and an x86 crackme running on an emulator in the
+browser. Every project also has a page of its own.
 
 ## Stack
 
-React 18, TypeScript and Vite. No CSS, animation or UI library.
+React 18, TypeScript and Vite, with three.js for the dive only. No CSS or UI library, and the shaders are hand-written.
 
 ```bash
 npm install

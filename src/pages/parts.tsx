@@ -42,7 +42,7 @@ export function Cover({
           <a className="button is-main" href={project.repo} target="_blank" rel="noreferrer">
             {work.sourceLabel}
           </a>
-          <a className="button" href="/#work" onClick={follow()}>
+          <a className="button" href="/work" onClick={follow()}>
             {common.back}
           </a>
         </p>

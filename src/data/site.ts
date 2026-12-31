@@ -13,7 +13,7 @@ export const meta = {
 }
 
 export const nav = [
-  { href: '#work', label: 'Work' },
+  { href: '/work', label: 'Work' },
   { href: '#about', label: 'About' },
   { href: '#stack', label: 'Stack' },
   { href: '#lab', label: 'Lab' },
@@ -28,6 +28,8 @@ export const hero = {
   now: 'Building BandPen, an IELTS school with an AI tutor.',
   hintPointer: 'Move the pointer through the water.',
   hintTouch: 'Touch the water.',
+  dive: 'Scroll to dive.',
+  railLabel: 'Projects by depth',
 }
 
 export const about = {
@@ -57,7 +59,11 @@ export type Project = {
 
 export const work = {
   title: 'Work',
-  lead: 'Full-stack products and real programs. Take a poster to open its page, or keep going down: six of them work right here.',
+  lead: 'Full-stack products and real programs. Every poster opens a page of its own.',
+  tryTitle: 'Now touch them',
+  tryLead:
+    'Six of the eight work right here on the page. The other two would need your consent, or a nurse.',
+  all: 'All eight projects',
   moreLabel: 'Open the project',
   sourceLabel: 'Source on GitHub',
 }

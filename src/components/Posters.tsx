@@ -184,7 +184,9 @@ export default function Posters() {
   }
   return (
     <header className="wall" data-bar data-visit="Start" onPointerMove={look}>
-      <h2 className="display">{work.title}</h2>
+      <h1 className="display" tabIndex={-1}>
+        {work.title}
+      </h1>
       <p>{work.lead}</p>
       <ul>
         {PROJECTS.map((p) => (

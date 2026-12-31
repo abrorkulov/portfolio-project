@@ -2,13 +2,14 @@ import { Suspense, lazy, useEffect, useLayoutEffect, useState } from 'react'
 import Goblin from './components/Goblin'
 import type { Look, Order } from './components/Goblin'
 import Header from './components/Header'
-import Hero from './components/Hero'
+import Posters from './components/Posters'
 import Lab from './components/Lab'
 import Tide from './components/Tide'
 import Work from './components/Work'
 import { About, Contact, Stack } from './components/Sections'
 import { projectOf } from './data/projects'
-import { goblin, meta } from './data/site'
+import Dive from './dive/Dive'
+import { goblin, meta, work } from './data/site'
 import { seasonHat } from './lib/goblin'
 import { setPreload, usePath } from './lib/router'
 import { trackVisit, visit } from './lib/visit'
@@ -44,7 +45,7 @@ function Home(pet: HomeProps) {
 
   return (
     <main data-cracked={cracked ? '' : undefined}>
-      <Hero />
+      <Dive />
       <Work {...pet} />
       <About />
       <Stack />
@@ -55,17 +56,22 @@ function Home(pet: HomeProps) {
 }
 
 export default function App() {
-  const project = projectOf(usePath())
+  const path = usePath()
+  const project = projectOf(path)
+  const wall = path.replace(/\/$/, '') === '/work'
   const [loose, setLoose] = useState(false)
   const [look, setLook] = useState<Look>(() => ({ skin: 0, hat: seasonHat() }))
   const [remark, setRemark] = useState<Order | null>(null)
 
   useEffect(trackVisit, [])
   useEffect(() => {
+    window.dispatchEvent(new Event('ground'))
     document.title = project
       ? `${project.title}: ${project.kind} — ${meta.name}`
-      : `${meta.name} — ${meta.role}`
-  }, [project])
+      : wall
+        ? `${work.title} — ${meta.name}`
+        : `${meta.name} — ${meta.role}`
+  }, [project, wall])
 
   // Once he is out, he has something to say about each place, once.
   useEffect(() => {
@@ -85,15 +91,20 @@ export default function App() {
 
   return (
     <>
-      <a className="skip" href="#work">
+      <a className="skip" href={project || wall ? '/work' : '#try'}>
         Skip to work
       </a>
-      <Header home={!project} />
+      <Header home={!project && !wall} />
       {project ? (
         <main key={project.id}>
           <Suspense fallback={<div className="waiting" style={{ background: project.bg }} />}>
             <ProjectPage project={project} />
           </Suspense>
+        </main>
+      ) : wall ? (
+        <main key="wall">
+          <Posters />
+          <Contact cracked={false} />
         </main>
       ) : (
         <Home look={look} setLook={setLook} loose={loose} setLoose={setLoose} />

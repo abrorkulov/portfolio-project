@@ -11,17 +11,19 @@ All copy is in **English**.
 
 ## The idea
 
-**The page goes down.** The first screen is cut by a waterline: above it "Websites, apps and desktop programs on
-the surface.", below it "C++ and reverse engineering underneath.", and the name is half ink, half its own bytes.
-Then the projects, each on its own ground, then the stack as seven strata pressed flat by the weight above, then
-the crackme at the bottom, and the water again on the way back up to the contacts.
+**The page goes down, and the scroll is the camera.** It opens on a sea in 3D: the name stands in it as blocks
+the size of buildings, with a sun behind it by day and a moon by night (Tashkent time). Scrolling drops the camera
+through the surface, where the letters turn into their own bytes, and then past one monument per project, each in its
+own layer of water. The last one is an eye, and the way on is through its pupil. After that the page is a page
+again: six projects that work, who he is, the stack as seven strata, the crackme at the bottom, and the shore.
 
 **A project is shown by doing a small part of its real job**, not by a card with a screenshot.
 
 | id | what is there |
 |---|---|
-| `#top` | The waterline. A paper boat rides it. Pointer makes ripples, a lens under water decodes the bytes, scrolling drains it. |
-| `#work` | Eight posters, one flat drawing per project. Each opens `/work/<id>`. |
+| `#top` | The dive (`src/dive/`). Without WebGL 2 or with reduced motion it is the flat waterline (`Hero.tsx`) instead. |
+| `/work` | Eight posters, one flat drawing per project. Each opens `/work/<id>`. |
+| `#try` | "Now touch them": the six working panels below |
 | `#bandpen` | An essay marked in red pen, one mistake at a time |
 | `#goblin` | Desktop Goblin, alive. Poke, throw, change hat, or let him out onto the whole page |
 | `#shtat` | The 3D hall, and four desks to walk up to (the app's own renders) |
@@ -41,8 +43,8 @@ a composition. The order lives in `src/data/projects.ts`.
 JobFinder and the other frontend sites were taken off on purpose. Do not bring them back.
 
 History: huge type in black and orange ("just a style", 5/10); a WebGL flight through the Solar System (beautiful,
-but childish for job applications); a minimal grey layout with an x-ray lens (too plain). This version keeps the
-last one's idea and gives it colour and motion. Standing rules from the owner: **no gradients, and nothing that looks
+but childish for job applications); a minimal grey layout with an x-ray lens (too plain); a flat version of
+this one ("fine, but I want something grander, with a wow effect"). This version is the same idea at full scale. Standing rules from the owner: **no gradients, and nothing that looks
 like generic AI design**. The `cs2-cheat` write-up was removed on purpose: it reads badly to a recruiter. Do not
 bring it back. The crackme stays.
 
@@ -68,8 +70,9 @@ There is **no test suite**. Verification = typecheck + lint + build + looking at
 
 ## Architecture
 
-Vite + React 18. **No router library, no CSS framework, no animation library.** The only runtime dependencies are
-`react` and `react-dom`. Every animation is CSS or a few lines of `requestAnimationFrame`.
+Vite + React 18. **No router library, no CSS framework, no animation library.** The runtime dependencies are
+`react`, `react-dom` and `three`, which only `src/dive/scene.ts` imports and which loads after the page is up.
+Every other animation is CSS or a few lines of `requestAnimationFrame`.
 
 ```
 index.html              Meta/SEO/JSON-LD, font preload
@@ -81,10 +84,15 @@ src/data/site.ts        Every string on the site.
 src/data/projects.ts     The eight projects in order, with the ground of each page
 src/data/pages.ts        Every string on the project pages
 src/data/glyphs.ts      Words saved as outlines (Anybody), for the name and the strata
+src/dive/
+  Dive.tsx              The section: scroll, words over the water, the rail, the fallback
+  scene.ts              Camera path, sea, name, fish, bubbles, cables, New Year fireworks
+  monuments.ts          Eight monuments, built from primitives, each with a `move()`
+  print.ts              The shaders
 src/components/
   Header.tsx            Wears the ground of whatever is under it ([data-bar])
-  Hero.tsx              The waterline
-  Posters.tsx           The wall of posters at #work
+  Hero.tsx              The flat waterline, for reduced motion and no WebGL
+  Posters.tsx           The wall of posters at /work
   Work.tsx              The six working panels, the Arrow icon
   Edge.tsx              The outline each panel slides in with: torn paper, a goblin, drops, ticks, suns
   Tide.tsx              The wave between pages
@@ -127,7 +135,24 @@ public/sw.js            Service worker. Read the fetch-handler comment before to
 
 ---
 
-## The waterline (`Hero.tsx`, `water.ts`)
+## The dive (`src/dive/`)
+
+- **It is printed, not lit.** Every surface has three flat tones with a hard edge between them, and distance comes in
+  six steps. The water is a stack of flat colours with a wavy edge, computed per pixel in `behind()`; anything far
+  away takes the colour of the water behind it. Do not add lights, fog or tone mapping from three.js.
+- **The scroll is measured in screens** (`u`). `FIRST` is where the first monument is, `STEP` the distance between them.
+  `Dive.tsx` repeats these numbers so the page has its height before three.js arrives: change both.
+- Each monument gets `near`, −1 on arrival, 0 in front, 1 on leaving, and builds itself from that. The camera holds
+  between −0.4 and 0.4.
+- On tall screens the camera stands further back, so depths, layers and the wall of water are scaled in `resize()`.
+- If frames take longer than 26 ms the pixel ratio drops. The loop stops when the section is off screen.
+- The words are HTML over the canvas. `data-bar="clear"` makes the header transparent over the sea.
+- Add `?still` to the address to get `window.dive` and no loop: `dive.settle(u, time)` draws one exact frame. That is
+  how to take screenshots, since headless Chrome renders WebGL slowly.
+
+---
+
+## The flat waterline (`Hero.tsx`, `water.ts`)
 
 - The hero is the same layout twice. The lower copy is clipped every frame by `Water.below()`, written straight to
   `clip-path`. Nothing here renders React.

@@ -5,7 +5,6 @@ import { Disc } from './Disc'
 import Edge from './Edge'
 import Goblin from './Goblin'
 import type { Look, Order } from './Goblin'
-import Posters from './Posters'
 import { SKINS, nextHat } from '../lib/goblin'
 import { GROUND } from '../lib/discs'
 import { prefersReducedMotion } from '../lib/env'
@@ -432,8 +431,16 @@ export default function Work(pet: PetProps) {
   }, [])
 
   return (
-    <section id="work" className="work">
-      <Posters />
+    <section id="try" className="work">
+      <header className="try" data-bar data-visit="Start">
+        <h2 className="display">{work.tryTitle}</h2>
+        <div>
+          <p>{work.tryLead}</p>
+          <a className="more" href="/work" onClick={follow()}>
+            {work.all}
+          </a>
+        </div>
+      </header>
       <div className="panels" ref={stack}>
         <BandPen />
         <DesktopGoblin {...pet} />

@@ -360,7 +360,286 @@ h1:focus {
   box-decoration-break: clone;
 }
 
+/* ---------- The dive ---------- */
+
+.dive {
+  position: relative;
+  background: #0b0f16;
+}
+
+.dive-view {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  background: #f1f3f8;
+  touch-action: pan-y;
+}
+
+.dive-view[data-night] {
+  background: #0a0e33;
+}
+
+.dive-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.dive-view canvas[data-ready] {
+  opacity: 1;
+}
+
+.dive-intro {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: calc(var(--bar) + clamp(18px, 4vh, 44px)) var(--pad) clamp(20px, 3.4vh, 36px);
+  pointer-events: none;
+  visibility: hidden;
+  clip-path: inset(0 0 100% 0);
+  transition:
+    clip-path 0.5s var(--ease),
+    visibility 0s 0.5s;
+}
+
+.dive-intro[data-on] {
+  visibility: visible;
+  clip-path: inset(0);
+  transition: clip-path 0.7s var(--ease);
+}
+
+.dive-above {
+  max-width: 17em;
+  font-size: clamp(24px, 2.7vw, 42px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.dive-foot {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 6px var(--gap);
+  color: #fff;
+  font-size: clamp(16px, 1.25vw, 20px);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.dive-foot p {
+  max-width: 18em;
+}
+
+.dive-hint {
+  justify-self: end;
+  font-weight: 700;
+}
+
+.dive-below {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: 9vh;
+  max-width: 8.4em;
+  color: #fff;
+  font-size: clamp(48px, 10.4vw, 190px);
+  line-height: 0.88;
+  clip-path: inset(100% 0 -20% 0);
+  transform: translateY(30%);
+  transition:
+    clip-path 0.6s var(--ease),
+    transform 0.6s var(--ease);
+  pointer-events: none;
+}
+
+.dive-below[data-on] {
+  clip-path: inset(-10% 0 -20% 0);
+  transform: none;
+}
+
+.dive-stops li {
+  position: absolute;
+  left: var(--pad);
+  right: var(--pad);
+  bottom: clamp(22px, 5vh, 56px);
+  display: grid;
+  justify-items: start;
+  gap: clamp(8px, 1.4vh, 16px);
+  visibility: hidden;
+  pointer-events: none;
+  transition: visibility 0s 0.45s;
+}
+
+.dive-stops li[data-at='on'] {
+  visibility: visible;
+  transition: none;
+}
+
+.dive-stops h2 {
+  max-width: 6.2em;
+  font-size: clamp(60px, 13.6vw, 250px);
+  line-height: 0.8;
+  letter-spacing: -0.03em;
+}
+
+.dive-stops h2,
+.dive-stops p {
+  overflow: hidden;
+  padding-block: 0.06em 0.16em;
+  margin-block: -0.06em -0.1em;
+}
+
+.dive-stops h2 span,
+.dive-stops p span {
+  display: block;
+  transform: translateY(110%);
+  transition: transform 0.45s var(--ease);
+}
+
+.dive-stops [data-at='past'] h2 span,
+.dive-stops [data-at='past'] p span {
+  transform: translateY(-115%);
+}
+
+.dive-stops [data-at='on'] h2 span {
+  transform: none;
+  transition: transform 0.75s var(--out) 0.12s;
+}
+
+.dive-stops [data-at='on'] p span {
+  transform: none;
+  transition: transform 0.7s var(--out) 0.24s;
+}
+
+.dive-stops p {
+  font-size: clamp(20px, 2.1vw, 36px);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+.dive-stops a {
+  padding: 12px 20px;
+  background: var(--fg);
+  color: var(--bg);
+  border: 1.5px solid var(--fg);
+  font-weight: 600;
+  opacity: 0;
+  transition: opacity 0.2s linear;
+}
+
+.dive-stops [data-at='on'] a {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity 0.3s linear 0.45s;
+}
+
+.dive-stops a:hover {
+  background: transparent;
+  color: var(--fg);
+}
+
+.dive-rail {
+  position: absolute;
+  right: calc(var(--pad) - 10px);
+  top: 50%;
+  display: grid;
+  transform: translate(140%, -50%);
+  transition: transform 0.5s var(--ease);
+}
+
+.dive-rail[data-on] {
+  transform: translateY(-50%);
+}
+
+.dive-rail button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  height: 34px;
+  padding: 0 10px;
+  border: 0;
+  background: transparent;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dive-rail i {
+  width: 16px;
+  height: 3px;
+  background: currentColor;
+  transition: width 0.3s var(--out);
+}
+
+.dive-rail [aria-current] i {
+  width: 40px;
+}
+
+.dive-rail span {
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+
+.dive-rail:hover span,
+.dive-rail :focus-visible span,
+.dive-rail [aria-current] span {
+  opacity: 1;
+}
+
+.dive-dark {
+  position: absolute;
+  inset: 0;
+  background: #0b0f16;
+  pointer-events: none;
+}
+
+.bar[data-clear='yes'] {
+  pointer-events: none;
+}
+
+.bar[data-clear='yes'] .bar-progress {
+  visibility: hidden;
+}
+
+.bar[data-clear='yes'] a {
+  pointer-events: auto;
+}
+
 /* ---------- Work ---------- */
+
+.try {
+  --bg: #0b0f16;
+  --fg: #fff6e2;
+  display: grid;
+  grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
+  gap: var(--gap);
+  align-items: end;
+  padding: clamp(110px, 16vw, 260px) var(--pad) clamp(120px, 15vw, 240px);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+.try h2 {
+  font-size: clamp(64px, 15vw, 270px);
+  line-height: 0.8;
+}
+
+.try div {
+  display: grid;
+  gap: 22px;
+  justify-items: start;
+  font-size: clamp(19px, 1.6vw, 24px);
+  line-height: 1.4;
+}
 
 .wall {
   --px: 0;
@@ -373,7 +652,7 @@ h1:focus {
   background: var(--paper);
 }
 
-.wall h2 {
+.wall h1 {
   font-size: clamp(88px, 17vw, 280px);
   font-stretch: 100%;
   line-height: 0.76;
@@ -2115,6 +2394,46 @@ h1:focus {
     left: 72%;
   }
 
+  .dive-foot {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
+  .dive-foot p {
+    max-width: none;
+  }
+
+  .dive-hint {
+    justify-self: start;
+    margin-top: 8px;
+  }
+
+  .dive-below {
+    font-size: 15.5vw;
+  }
+
+  .dive-stops h2 {
+    font-size: min(21vw, calc(152vw / var(--long)));
+  }
+
+  .dive-rail {
+    top: 42%;
+    right: 4px;
+  }
+
+  .dive-rail span {
+    display: none;
+  }
+
+  .dive-rail button {
+    width: 44px;
+    height: 30px;
+  }
+
+  .dive-rail [aria-current] i {
+    width: 28px;
+  }
+
   .hero-name {
     flex: 0 1 62vw;
     margin-block: auto;
@@ -2134,6 +2453,7 @@ h1:focus {
   }
 
   .wall,
+  .try,
   .lab-head,
   .hall-bar,
   .panel-shtat .facts {

@@ -28,7 +28,10 @@ export default function Header({ home }: { home: boolean }) {
       })
       if (!under) return
       const { backgroundColor, color } = getComputedStyle(under)
-      el.style.backgroundColor = backgroundColor
+      // Over the sea there is no bar, only the words.
+      const clear = (under as HTMLElement).dataset.bar === 'clear'
+      el.style.backgroundColor = clear ? 'transparent' : backgroundColor
+      el.dataset.clear = clear ? 'yes' : 'no'
       el.style.color = color
     }
     const paint = () => {
@@ -62,6 +65,7 @@ export default function Header({ home }: { home: boolean }) {
       return
     }
     const sections = nav
+      .filter(({ href }) => href[0] === '#')
       .map(({ href }) => document.getElementById(href.slice(1)))
       .filter((el): el is HTMLElement => el !== null)
     // A section counts as current once it crosses a line a third of the way down.
@@ -86,9 +90,13 @@ export default function Header({ home }: { home: boolean }) {
         {nav.map((item) => (
           <a
             key={item.href}
-            href={home ? item.href : `/${item.href}`}
-            onClick={home ? undefined : follow()}
-            aria-current={current === item.href.slice(1) ? 'location' : undefined}
+            href={home || item.href[0] === '/' ? item.href : `/${item.href}`}
+            onClick={home && item.href[0] === '#' ? undefined : follow()}
+            aria-current={
+              current === item.href.slice(1) || window.location.pathname === item.href
+                ? 'location'
+                : undefined
+            }
           >
             {item.label}
           </a>
