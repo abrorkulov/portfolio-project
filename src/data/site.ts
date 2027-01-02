@@ -216,12 +216,15 @@ export const rosa = {
   title: 'Rosa',
   kind: 'A code editor for Windows',
   summary:
-    'Built on VSCodium, with its own layout and Claude in a chat next to the code. It runs a project with one button, installs Node, Python or Rust without a browser, and shares one terminal session with Windows Terminal and VS Code. After Claude edits files, you can compare, undo everything, or bring it back.',
-  stack: 'JavaScript, VSCodium, Claude Code, winget, PowerShell',
+    'Built on VSCodium, with its own layout, its own terminal and an AI chat next to the code. The AI can be a free model running on your own computer, or Claude. Before each request Rosa remembers the project, so you can take all of it back. It also draws a map of the project, sends API requests and opens SQLite files. In English and Russian.',
+  stack: 'JavaScript, VSCodium, xterm.js, Ollama, Claude Code, SQLite, PowerShell',
   repo: `${GH}/rosa`,
   shot: '/work/rosa.webp',
+  start: '/work/rosa-start.webp',
+  startAlt:
+    'Rosa’s start page: a relief of working hours above a search box and a project, on sample data',
   shotAlt:
-    'Rosa with a TypeScript file open and the Claude chat on the right, showing an example conversation',
+    'Rosa with a JavaScript file open, passing tests in the terminal below and the AI chat on the right',
   env: {
     file: '.env',
     note: 'Rosa hides the values in .env files until your cursor is on the line. Try it.',

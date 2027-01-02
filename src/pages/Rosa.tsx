@@ -108,7 +108,7 @@ export default function RosaPage({ project }: { project: Entry }) {
         </svg>
       </Cover>
       <section className="shot-full" data-bar>
-        <img src={rosa.shot} alt={rosa.shotAlt} width={1441} height={900} />
+        <img src={rosa.shot} alt={rosa.shotAlt} width={1440} height={900} />
       </section>
       <Spread
         id="keyboard"
@@ -128,6 +128,9 @@ export default function RosaPage({ project }: { project: Entry }) {
       >
         <Terminals />
       </Spread>
+      <section className="shot-full" data-bar>
+        <img src={rosa.start} alt={rosa.startAlt} width={1440} height={900} loading="lazy" />
+      </section>
       <Spread id="care" bg="#cfe5df" fg="#12302c" title="While you work">
         <Points points={page.points} />
       </Spread>

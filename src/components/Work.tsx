@@ -293,7 +293,7 @@ function Rosa() {
         <img
           src={rosa.shot}
           alt={rosa.shotAlt}
-          width={1441}
+          width={1440}
           height={900}
           loading="lazy"
           decoding="async"

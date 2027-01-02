@@ -162,8 +162,8 @@ export const rosaPage = {
   keyboard: 'Hold Ctrl and Alt, and the keyboard changes',
   keyboardText: 'Press a lit key here, or on your own keyboard.',
   keys: {
-    M: 'Opens Rosa’s menu',
-    H: 'Goes to the start page: find a project, or ask Claude straight away',
+    M: 'Finds anything: an action, a file, a command, or an answer from the AI',
+    H: 'Goes to the start page: find a project, or ask the AI straight away',
     P: 'Jumps to a project',
     R: 'Runs the open file or the project, and stops it',
     V: 'Shows the site next to the code, and refreshes it after each edit',
@@ -175,11 +175,16 @@ export const rosaPage = {
     G: 'Saves versions and switches branches, without knowing git',
     Z: 'Goes back through the file’s past',
     T: 'Collects every TODO and FIXME in one list',
-    C: 'Opens Claude',
-    A: 'Asks Claude about the selected code',
+    C: 'Opens the AI chat',
+    A: 'Asks the AI about the selected code',
+    X: 'Changes the selected code the way you describe it',
+    B: 'Takes the project back to how it was before an AI request',
+    Y: 'Draws the project as a map of files and the links between them',
+    Q: 'Sends an API request and shows the answer',
+    D: 'Turns the selected code into a picture',
     F: 'Hides everything but the code',
     E: 'Goes easy on the computer: no glass, no animation',
-    L: 'Opens the look: transparency, corners, accent, font',
+    L: 'Opens the settings: language, look, AI, terminal, Discord',
     S: 'Switches to the next style',
   } as Record<string, string>,
   terminal: 'One terminal, three windows',
@@ -189,8 +194,20 @@ export const rosaPage = {
   start: 'npm run dev',
   points: [
     {
-      title: 'Undo what Claude did',
-      text: 'After an answer you see which files changed. Compare them, undo everything, or bring it back.',
+      title: 'Free models, no account',
+      text: 'Ollama models run on your own computer and the code stays there. Claude works too, and so does any server that speaks the OpenAI API.',
+    },
+    {
+      title: 'Take back what the AI did',
+      text: 'Rosa remembers the project before each request. Compare the files, undo everything, or return to an earlier point. Your own git is left alone.',
+    },
+    {
+      title: 'A terminal in blocks',
+      text: 'Each command keeps its own output and time. Fold it, repeat it, or hand it to the AI. A risky command asks for Enter twice.',
+    },
+    {
+      title: 'Your weeks as a landscape',
+      text: 'On the start page each line is a week, and the peaks are the hours you spent in code.',
     },
     { title: 'Ports that are taken', text: 'You can see which program holds a port, and stop it.' },
     {
